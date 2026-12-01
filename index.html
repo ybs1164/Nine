@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>NINE</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Floating Top Vector HUD -->
+  <aside class="floating-hud" id="floatingHud" aria-label="Game Status">
+    <div class="hud-pill">
+      <div class="hud-metric hud-level">
+        <span class="hud-key">LV</span>
+        <span id="levelVal" class="hud-num">1</span>
+      </div>
+      <span class="hud-sep" aria-hidden="true"></span>
+      <div class="hud-metric hud-score">
+        <span class="hud-key">SCORE</span>
+        <span id="scoreVal" class="hud-num">0</span>
+      </div>
+      <div class="hud-extra">
+        <span class="hud-sep" aria-hidden="true"></span>
+        <div class="hud-metric hud-best">
+          <span class="hud-key">BEST</span>
+          <span id="bestVal" class="hud-num">0</span>
+        </div>
+      </div>
+      <div class="hud-combo hidden" id="comboPill">
+        <span id="comboVal">×1</span>
+      </div>
+    </div>
+
+    <!-- Optional Boss Wave Floating Strip (Visible only on Boss Wave) -->
+    <div id="bossFloat" class="boss-float hidden" aria-label="Boss Patterns">
+      <div id="bossSlots" class="boss-slots"></div>
+    </div>
+  </aside>
+
+  <!-- Minimal Two-Part Arena: Main Map + Pattern Pad -->
+  <main class="stage">
+    <section class="map-zone">
+      <div class="danger-tag" id="dangerBanner" aria-hidden="true">
+        <svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M8 2.2 14.2 13H1.8L8 2.2Z" />
+          <path d="M8 6.4v3.2" />
+          <circle cx="8" cy="11.4" r="0.6" fill="currentColor" stroke="none" />
+        </svg>
+        <span>DANGER</span>
+      </div>
+
+      <canvas id="boardCanvas" width="384" height="560"></canvas>
+
+      <!-- Minimal Flat Vector Game Over Overlay -->
+      <div id="gameOverOverlay" class="overlay">
+        <div class="overlay-card">
+          <div id="newBestBadge" class="vector-badge hidden">NEW BEST</div>
+          <h2>GAME OVER</h2>
+          <div class="final-grid">
+            <div class="final-cell">
+              <span class="final-key">SCORE</span>
+              <strong id="finalScore">0</strong>
+            </div>
+            <div class="final-cell">
+              <span class="final-key">LEVEL</span>
+              <strong id="finalLevel">1</strong>
+            </div>
+            <div class="final-cell">
+              <span class="final-key">BEST</span>
+              <strong id="finalBest">0</strong>
+            </div>
+          </div>
+          <button id="restartBtn" class="vector-btn" type="button">
+            <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3.5 10a6.5 6.5 0 1 0 1.9-4.6L3.5 7.3" />
+              <path d="M3.5 3.5v3.8h3.8" />
+            </svg>
+            <span>RETRY</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <section class="pad-zone">
+      <canvas id="padCanvas" width="320" height="320"></canvas>
+    </section>
+  </main>
+
+  <script src="game.js"></script>
+</body>
+</html>

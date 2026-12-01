@@ -1,0 +1,425 @@
+:root {
+  --bg-canvas: #0e1014;
+  --bg-surface: #14171d;
+  --bg-elevated: rgba(20, 23, 29, 0.84);
+  --stroke-hairline: #262b35;
+  --stroke-strong: #374050;
+  --ink-primary: #f3f5f8;
+  --ink-muted: #7d8796;
+  --accent-cyan: #38bdf8;
+  --accent-amber: #facc15;
+  --accent-red: #ff453a;
+  --radius-board: 16px;
+  --radius-pad: 20px;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body {
+  height: 100%;
+  background: var(--bg-canvas);
+  color: var(--ink-primary);
+  font-family: "Inter", "Pretendard", "Noto Sans KR", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  overflow: hidden;
+  overscroll-behavior: none;
+  user-select: none;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* =========================================================================
+   Floating Top Vector HUD (Hovering at Top)
+   ========================================================================= */
+.floating-hud {
+  position: fixed;
+  top: max(12px, env(safe-area-inset-top));
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.hud-pill {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  height: 38px;
+  padding: 0 16px;
+  border-radius: 999px;
+  background: var(--bg-elevated);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  backdrop-filter: blur(10px);
+  transition: border-color 0.18s ease, background-color 0.18s ease, transform 0.18s cubic-bezier(0, 0, 0.2, 1);
+  cursor: default;
+}
+
+.hud-pill:hover,
+.hud-pill.expanded {
+  border-color: rgba(56, 189, 248, 0.45);
+  background: rgba(20, 23, 29, 0.94);
+}
+
+.hud-metric {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.hud-key {
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: var(--ink-muted);
+}
+
+.hud-num {
+  font-size: 0.96rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+  color: var(--ink-primary);
+}
+
+.hud-level .hud-num {
+  color: var(--accent-cyan);
+}
+
+.hud-sep {
+  width: 1px;
+  height: 14px;
+  background: rgba(255, 255, 255, 0.12);
+}
+
+/* Smooth hover reveal for BEST score */
+.hud-extra {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  max-width: 0;
+  opacity: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  transition: max-width 0.24s cubic-bezier(0, 0, 0.2, 1), opacity 0.18s ease;
+}
+
+.hud-pill:hover .hud-extra,
+.hud-pill.expanded .hud-extra {
+  max-width: 140px;
+  opacity: 1;
+}
+
+.hud-combo {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 22px;
+  padding: 0 8px;
+  border-radius: 999px;
+  border: 1px solid var(--accent-amber);
+  color: var(--accent-amber);
+  font-size: 0.72rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.04em;
+}
+
+/* Optional Minimal Boss Pattern Floating Strip */
+.boss-float {
+  pointer-events: auto;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: var(--bg-elevated);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  backdrop-filter: blur(10px);
+}
+
+.boss-slots {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.boss-slot {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  border: 1px solid var(--stroke-hairline);
+  background: var(--bg-surface);
+  display: grid;
+  place-items: center;
+  transition: border-color 0.15s ease, opacity 0.15s ease;
+}
+
+.boss-slot canvas {
+  width: 24px;
+  height: 24px;
+  display: block;
+}
+
+.boss-slot.highlight {
+  border-color: var(--accent-cyan);
+}
+
+.boss-slot.cleared {
+  opacity: 0.26;
+  border-style: dashed;
+}
+
+/* =========================================================================
+   Main Stage: Only Main Map & Pattern Pad
+   ========================================================================= */
+.stage {
+  width: 100%;
+  height: 100dvh;
+  max-width: 920px;
+  margin: 0 auto;
+  padding: max(62px, calc(env(safe-area-inset-top) + 52px)) max(20px, env(safe-area-inset-right)) max(20px, env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(20px, 4vw, 48px);
+}
+
+.map-zone {
+  position: relative;
+  height: 100%;
+  max-height: min(640px, calc(100dvh - 88px));
+  aspect-ratio: 384 / 560;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-board);
+  border: 1.5px solid var(--stroke-hairline);
+  background: var(--bg-surface);
+  overflow: hidden;
+}
+
+#boardCanvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.pad-zone {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+#padCanvas {
+  width: min(300px, 34vw, 44dvh);
+  height: auto;
+  aspect-ratio: 1 / 1;
+  border-radius: var(--radius-pad);
+  background: var(--bg-surface);
+  border: 1.5px solid var(--stroke-hairline);
+  touch-action: none;
+  cursor: crosshair;
+  transition: border-color 0.15s ease, transform 0.12s ease;
+}
+
+#padCanvas.matched {
+  border-color: var(--accent-cyan);
+}
+
+#padCanvas.miss {
+  border-color: var(--accent-red);
+}
+
+#padCanvas.shake {
+  animation: padShake 0.24s cubic-bezier(0, 0, 0.2, 1);
+}
+
+@keyframes padShake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-5px); }
+  50% { transform: translateX(5px); }
+  75% { transform: translateX(-3px); }
+}
+
+/* =========================================================================
+   Danger Indicator (Minimal Vector Tag)
+   ========================================================================= */
+.danger-tag {
+  position: absolute;
+  bottom: 12px;
+  right: 12px;
+  z-index: 4;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(255, 69, 58, 0.14);
+  border: 1px solid var(--accent-red);
+  color: var(--accent-red);
+  font-size: 0.66rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.18s ease;
+}
+
+.danger-tag.active {
+  opacity: 1;
+  animation: dangerBlink 0.9s infinite alternate ease-in-out;
+}
+
+@keyframes dangerBlink {
+  from { opacity: 0.55; }
+  to { opacity: 1; }
+}
+
+/* =========================================================================
+   Game Over Flat Vector Overlay
+   ========================================================================= */
+.overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 15;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: rgba(14, 16, 20, 0.88);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.18s ease;
+}
+
+.overlay.active {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.overlay-card {
+  width: 100%;
+  max-width: 260px;
+  padding: 24px 20px;
+  border-radius: 16px;
+  background: var(--bg-surface);
+  border: 1.5px solid var(--stroke-strong);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+  text-align: center;
+}
+
+.vector-badge {
+  padding: 3px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--accent-amber);
+  color: var(--accent-amber);
+  font-size: 0.66rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+}
+
+.overlay-card h2 {
+  font-size: 1.35rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  color: var(--ink-primary);
+}
+
+.final-grid {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  border-top: 1px solid var(--stroke-hairline);
+  border-bottom: 1px solid var(--stroke-hairline);
+  padding: 12px 0;
+  gap: 8px;
+}
+
+.final-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.final-key {
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: var(--ink-muted);
+}
+
+.final-cell strong {
+  font-size: 1rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-primary);
+}
+
+.vector-btn {
+  width: 100%;
+  height: 42px;
+  border-radius: 999px;
+  border: 1.5px solid var(--ink-primary);
+  background: var(--ink-primary);
+  color: var(--bg-canvas);
+  font-size: 0.84rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+  transition: transform 0.12s ease, background-color 0.15s ease, color 0.15s ease;
+}
+
+.vector-btn:hover {
+  background: var(--accent-cyan);
+  border-color: var(--accent-cyan);
+}
+
+.vector-btn:active {
+  transform: scale(0.96);
+}
+
+.hidden {
+  display: none !important;
+}
+
+/* =========================================================================
+   Mobile Portrait Layout (Vertical Stack, Zero Scroll)
+   ========================================================================= */
+@media (max-width: 760px) {
+  .stage {
+    flex-direction: column;
+    justify-content: space-between;
+    padding: max(56px, calc(env(safe-area-inset-top) + 48px)) 14px max(14px, env(safe-area-inset-bottom)) 14px;
+    gap: 12px;
+  }
+
+  .map-zone {
+    flex: 1 1 auto;
+    min-height: 0;
+    width: auto;
+    max-width: 100%;
+    max-height: 100%;
+  }
+
+  .pad-zone {
+    width: 100%;
+  }
+
+  #padCanvas {
+    width: min(250px, 68vw, 31dvh);
+  }
+}

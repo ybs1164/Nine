@@ -1,0 +1,19 @@
+{
+  "name": "nine-pattern-breaker",
+  "version": "1.0.0",
+  "description": "NINE 3x3 Pattern Breaker",
+  "private": true,
+  "scripts": {
+    "build:web": "node -e \"const fs=require('fs');fs.mkdirSync('www',{recursive:true});for(const f of ['index.html','game.js','style.css'])fs.copyFileSync(f,'www/'+f);\"",
+    "cap:sync": "npm run build:web && npx cap sync android",
+    "apk:debug": "npm run cap:sync && cd android && gradlew.bat assembleDebug --no-daemon --max-workers=2",
+    "apk:release": "npm run cap:sync && cd android && gradlew.bat assembleRelease --no-daemon --max-workers=2"
+  },
+  "dependencies": {
+    "@capacitor/android": "^7.0.0",
+    "@capacitor/core": "^7.0.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^7.0.0"
+  }
+}
