@@ -4,37 +4,39 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>NINE</title>
+  <script>
+    if (localStorage.getItem("nine_theme") === "light") {
+      document.documentElement.setAttribute("data-theme", "light");
+    }
+  </script>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
   <!-- Floating Top Vector HUD -->
   <aside class="floating-hud" id="floatingHud" aria-label="Game Status">
-    <div class="hud-pill">
-      <div class="hud-metric hud-level">
-        <span class="hud-key">LV</span>
-        <span id="levelVal" class="hud-num">1</span>
-      </div>
-      <span class="hud-sep" aria-hidden="true"></span>
-      <div class="hud-metric hud-score">
-        <span class="hud-key">SCORE</span>
-        <span id="scoreVal" class="hud-num">0</span>
-      </div>
-      <div class="hud-extra">
-        <span class="hud-sep" aria-hidden="true"></span>
-        <div class="hud-metric hud-best">
-          <span class="hud-key">BEST</span>
-          <span id="bestVal" class="hud-num">0</span>
+    <div class="hud-row">
+      <div class="hud-pill">
+        <div class="hud-metric hud-level">
+          <span class="hud-key">LV</span>
+          <span id="levelVal" class="hud-num">1</span>
+        </div>
+        <div class="hud-metric hud-score">
+          <span id="scoreVal" class="hud-num">0</span>
+          <span id="hudBestBadge" class="hud-best-badge hidden">BEST</span>
+        </div>
+        <div class="hud-combo hidden" id="comboPill">
+          <span id="comboVal">×1</span>
         </div>
       </div>
-      <div class="hud-combo hidden" id="comboPill">
-        <span id="comboVal">×1</span>
-      </div>
+
+      <button id="settingsBtn" class="settings-btn" type="button" aria-label="설정 및 일시정지" title="설정 및 일시정지">
+        <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="10" cy="10" r="2.8" />
+          <path d="M10 2.5v1.7M10 15.8v1.7M2.5 10h1.7M15.8 10h1.7M4.7 4.7l1.2 1.2M14.1 14.1l1.2 1.2M15.3 4.7l-1.2 1.2M5.9 14.1l-1.2 1.2" />
+        </svg>
+      </button>
     </div>
 
-    <!-- Optional Boss Wave Floating Strip (Visible only on Boss Wave) -->
-    <div id="bossFloat" class="boss-float hidden" aria-label="Boss Patterns">
-      <div id="bossSlots" class="boss-slots"></div>
-    </div>
   </aside>
 
   <!-- Minimal Two-Part Arena: Main Map + Pattern Pad -->
@@ -85,6 +87,11 @@
       <canvas id="padCanvas" width="320" height="320"></canvas>
     </section>
   </main>
+
+  <!-- Settings / Pause Empty Overlay -->
+  <div id="settingsOverlay" class="overlay" aria-hidden="true">
+    <div class="overlay-card settings-card" role="dialog" aria-modal="true" aria-label="설정"></div>
+  </div>
 
   <script src="game.js"></script>
 </body>
