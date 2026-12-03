@@ -292,7 +292,7 @@ body {
    ========================================================================= */
 .danger-tag {
   position: absolute;
-  bottom: 12px;
+  top: 8px;
   right: 12px;
   z-index: 4;
   display: inline-flex;

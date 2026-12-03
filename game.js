@@ -33,50 +33,6 @@
     return a || 1;
   }
 
-  function polySubEdges2x(verts2x) {
-    const set = new Set();
-    for (let i = 0; i < verts2x.length; i++) {
-      const [x1, y1] = verts2x[i];
-      const [x2, y2] = verts2x[(i + 1) % verts2x.length];
-      const dx = x2 - x1;
-      const dy = y2 - y1;
-      const g = gcd(dx, dy);
-      const sx = dx / g;
-      const sy = dy / g;
-      for (let k = 0; k < g; k++) {
-        const p1 = `${x1 + sx * k},${y1 + sy * k}`;
-        const p2 = `${x1 + sx * (k + 1)},${y1 + sy * (k + 1)}`;
-        set.add(p1 < p2 ? `${p1}-${p2}` : `${p2}-${p1}`);
-      }
-    }
-    return [...set].sort().join("|");
-  }
-
-  function getPolyCongruentSigs(verts) {
-    const base2x = verts.map(([x, y]) => [Math.round(x * 2), Math.round(y * 2)]);
-    const variants = new Set();
-    for (let f = 0; f < 2; f++) {
-      for (let r = 0; r < 4; r++) {
-        let cur = base2x.map(([x, y]) => (f ? [4 - x, y] : [x, y]));
-        for (let k = 0; k < r; k++) {
-          cur = cur.map(([x, y]) => [4 - y, x]);
-        }
-        const xs = cur.map((v) => v[0]);
-        const ys = cur.map((v) => v[1]);
-        const minX = Math.min(...xs);
-        const maxX = Math.max(...xs);
-        const minY = Math.min(...ys);
-        const maxY = Math.max(...ys);
-        for (let tx = -minX; tx <= 4 - maxX; tx += 2) {
-          for (let ty = -minY; ty <= 4 - maxY; ty += 2) {
-            variants.add(polySubEdges2x(cur.map(([x, y]) => [x + tx, y + ty])));
-          }
-        }
-      }
-    }
-    return [...variants];
-  }
-
   function expandCollinearPath(path) {
     const out = [path[0]];
     for (let i = 1; i < path.length; i++) {
@@ -149,7 +105,6 @@
       accent: "#64a8de",
       amber: "#edc453",
       red: "#e8685d",
-      hitFlashFill: "rgba(255, 250, 240, 0.78)",
       targetBorder: "#fffaf0",
       targetWash: "rgba(255, 252, 245, 0.24)",
       pieceShadow: "rgba(0, 0, 0, 0.38)",
@@ -177,7 +132,6 @@
       accent: "#2e6b9e",
       amber: "#c28818",
       red: "#d64840",
-      hitFlashFill: "rgba(255, 252, 245, 0.85)",
       targetBorder: "#1f1a16",
       targetWash: "rgba(255, 255, 255, 0.3)",
       pieceShadow: "rgba(58, 44, 28, 0.16)",
@@ -358,7 +312,7 @@
     { id: "scissor_pent", name: "가위오각", path: [0, 1, 8, 4, 7, 0], unlockLevel: 5 },
     { id: "zig_wing", name: "지그날개", path: [0, 4, 1, 5, 7, 0], unlockLevel: 5 },
 
-    // --- Lv.6–7: Complex Single Simple Polygons (High Level & Boss Pool) ---
+    // --- Lv.6–7: Complex Single Simple Polygons ---
     { id: "bolt_hex", name: "번개육각", path: [0, 2, 4, 5, 7, 3, 0], unlockLevel: 6 },
     { id: "wing_m", name: "M날개형", path: [0, 1, 4, 2, 7, 0], unlockLevel: 6 },
     { id: "rake", name: "갈퀴다각", path: [0, 2, 4, 8, 7, 3, 0], unlockLevel: 6 },
@@ -389,43 +343,22 @@
     { id: "crown_hept", name: "왕관칠각", path: [0, 1, 4, 2, 5, 7, 3, 0], unlockLevel: 7 },
     { id: "notch_step", name: "요철계단", path: [0, 1, 4, 5, 8, 7, 3, 0], unlockLevel: 7 },
     { id: "wave_hept", name: "물결칠각", path: [0, 1, 5, 4, 8, 7, 3, 0], unlockLevel: 7 },
-
-    // --- Boss Exclusive: Intersecting-Line Cutout Polygons (Non-dot Intersections) ---
-    { id: "cross_tri_s", name: "교차소삼각", verts: [[0,0],[1,0],[0.5,0.5]], bossOnly: true, bossLevel: 3 },
-    { id: "cross_notch_sq", name: "V홈소사각", verts: [[0,0],[0.5,0.5],[1,0],[1,1],[0,1]], bossOnly: true, bossLevel: 3 },
-    { id: "cross_wedge_s", name: "반쪽예각", verts: [[0,0],[1,0],[1,0.5]], bossOnly: true, bossLevel: 3 },
-    { id: "cross_trap_half", name: "반틈사다리", verts: [[0,0],[1,0.5],[1,1],[0,1]], bossOnly: true, bossLevel: 3 },
-    { id: "cross_tri_wide", name: "교차넓삼각", verts: [[0,0],[2,0],[1,0.5]], bossOnly: true, bossLevel: 3 },
-    { id: "cross_tri_side", name: "교차측삼각", verts: [[0,0],[1,0.5],[0,1]], bossOnly: true, bossLevel: 3 },
-    { id: "cross_step_2x1", name: "교차계단", verts: [[0,0],[1,0],[1,0.5],[2,1],[0,1]], bossOnly: true, bossLevel: 3 },
-    { id: "cross_arrow", name: "교차화살", verts: [[1,0],[2,1],[1,0.5],[0,1]], bossOnly: true, bossLevel: 3 },
-    { id: "cross_notch_2x1", name: "V홈직사각", verts: [[0,0],[1,0.5],[2,0],[2,1],[0,1]], bossOnly: true, bossLevel: 5 },
-    { id: "cross_twin_notch", name: "쌍홈직사각", verts: [[0,0],[0.5,0.5],[1,0],[1.5,0.5],[2,0],[2,1],[0,1]], bossOnly: true, bossLevel: 5 },
-    { id: "cross_v_shield", name: "V컷방패", verts: [[0,0],[1,0.5],[2,0],[2,1],[1,2],[0,1]], bossOnly: true, bossLevel: 5 },
-    { id: "cross_fang_2x2", name: "교차송곳", verts: [[0,0],[2,0],[1,0.5],[1,2],[0,2]], bossOnly: true, bossLevel: 5 },
-    { id: "cross_blade_2x2", name: "교차칼날", verts: [[2,0],[2,2],[1,2],[1,0.5]], bossOnly: true, bossLevel: 5 },
-    { id: "cross_wing_2x2", name: "교차날개", verts: [[0,0],[2,0],[1.5,0.5],[2,1],[0,2]], bossOnly: true, bossLevel: 5 },
-    { id: "cross_bevel_2x2", name: "교차사선육각", verts: [[0,0],[1,0],[1.5,0.5],[1,1],[2,2],[0,2]], bossOnly: true, bossLevel: 5 },
-    { id: "cross_ribbon_cut", name: "교차리본컷", verts: [[0,0],[2,0],[1.5,0.5],[2,1],[2,2],[0,2],[0.5,1.5],[0,1]], bossOnly: true, bossLevel: 5 },
   ].map((s, idx) => {
     const paper = PAPER_PALETTE[idx % PAPER_PALETTE.length];
-    const polyVerts = s.verts || s.path.slice(0, -1).map(ptOf);
+    const polyVerts = s.path.slice(0, -1).map(ptOf);
     return {
       ...s,
       verts: polyVerts,
       paper,
       color: paper.stroke,
       fillFlat: paper.fill,
-      variants: s.path ? getCongruentSignatures(s.path) : [],
-      variants2x: getPolyCongruentSigs(polyVerts),
+      variants: getCongruentSignatures(s.path),
     };
   });
 
   const SHAPE_BY_SIG = new Map();
-  const SHAPE_BY_POLY_SIG = new Map();
   SHAPES.forEach((s) => {
     s.variants.forEach((sig) => SHAPE_BY_SIG.set(sig, s));
-    s.variants2x.forEach((sig) => SHAPE_BY_POLY_SIG.set(sig, s));
   });
   const SHAPE_BY_ID = new Map(SHAPES.map((s) => [s.id, s]));
 
@@ -505,41 +438,6 @@
       });
     }
 
-    playBossHit() {
-      const ctx = this.ensureContext();
-      if (!ctx) return;
-      const now = ctx.currentTime;
-      [261.63, 392, 523.25].forEach((freq, idx) => {
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = "triangle";
-        osc.frequency.setValueAtTime(freq, now + idx * 0.03);
-        osc.frequency.exponentialRampToValueAtTime(freq * 1.25, now + idx * 0.03 + 0.2);
-        gain.gain.setValueAtTime(0.085, now + idx * 0.03);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.03 + 0.22);
-        osc.connect(gain).connect(ctx.destination);
-        osc.start(now + idx * 0.03);
-        osc.stop(now + idx * 0.03 + 0.24);
-      });
-    }
-
-    playBossSpawn() {
-      const ctx = this.ensureContext();
-      if (!ctx) return;
-      const now = ctx.currentTime;
-      [164.81, 196, 146.83].forEach((freq, i) => {
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = "sawtooth";
-        osc.frequency.setValueAtTime(freq, now + i * 0.12);
-        gain.gain.setValueAtTime(0.06, now + i * 0.12);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.12 + 0.24);
-        osc.connect(gain).connect(ctx.destination);
-        osc.start(now + i * 0.12);
-        osc.stop(now + i * 0.12 + 0.26);
-      });
-    }
-
     playDropCascade(count) {
       const ctx = this.ensureContext();
       if (!ctx) return;
@@ -558,22 +456,6 @@
         osc.start(now + i * 0.045);
         osc.stop(now + i * 0.045 + 0.16);
       }
-    }
-
-    playArmorHit() {
-      const ctx = this.ensureContext();
-      if (!ctx) return;
-      const now = ctx.currentTime;
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.type = "square";
-      osc.frequency.setValueAtTime(290, now);
-      osc.frequency.exponentialRampToValueAtTime(160, now + 0.12);
-      gain.gain.setValueAtTime(0.07, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.13);
-      osc.connect(gain).connect(ctx.destination);
-      osc.start(now);
-      osc.stop(now + 0.14);
     }
 
     playMiss() {
@@ -706,8 +588,9 @@
   const GRID_ROWS_U = 14;
   const CELL_U = 34;
   const GRID_X = (BOARD_W - GRID_COLS_U * CELL_U) / 2; // 22
-  const GRID_Y = 52;
-  const DANGER_LINE_Y = GRID_Y + GRID_ROWS_U * CELL_U; // 528
+  const GRID_Y = 38;
+  const DANGER_LINE_Y = GRID_Y; // 38 (Top overflow boundary)
+  const FLOOR_LINE_Y = GRID_Y + GRID_ROWS_U * CELL_U; // 514 (Bottom floor)
 
   const boardCanvas = document.getElementById("boardCanvas");
   const boardCtx = boardCanvas.getContext("2d");
@@ -735,11 +618,14 @@
   let gameState = "idle"; // idle | playing | paused | gameover
   let nextPieceId = 1;
   // Each piece stores its own transformed `verts` (relative to gx, gy)
-  let pieces = []; // { id, gx, gy, prevGy, shapeId, verts, hp, hitFlash, isBoss }
+  let pieces = []; // { id, gx, gy, prevGy, shapeId, verts }
   let spawnStats = {}; // Smoothed per-shape spawn counter for uniform distribution
-  let lastBossLevel = 0;
 
   let fallingDrops = [];
+  let pendingShatters = []; // { piece, fromGy, toGy, age, delay }
+  let pendingStepTimer = 0;
+  let stepAnimDuration = 0.18;
+  let nextFeedGyTop = 18;
   let particles = [];
   let centerLabel = null; // { text, tone, age, duration }
   let shockwaves = [];
@@ -806,43 +692,80 @@
   let isDrawing = false;
   let activePath = [];
   let usedEdges = new Set();
-  let rawPoints = [];
   let pointerPos = null;
   let liveMatchedShape = null;
-  let liveMatchedPoly = null;
 
   // =========================================================================
-  // 5. Edge Connectivity (BFS from Ceiling)
+  // 5. Gravity Collapse & Polygonal Gap-Shatter Physics
   // =========================================================================
-  function unitEdgeKey(x1, y1, x2, y2) {
-    if (x1 < x2 || (x1 === x2 && y1 < y2)) {
-      return `${x1},${y1}-${x2},${y2}`;
+  const GEOM_CACHE = new Map();
+
+  function getPieceGeomCache(verts) {
+    const key = verts.map(([x, y]) => `${x},${y}`).join(";");
+    let cached = GEOM_CACHE.get(key);
+    if (cached) return cached;
+
+    let minX = Infinity;
+    let maxX = -Infinity;
+    let minY = Infinity;
+    let maxY = -Infinity;
+    for (const [x, y] of verts) {
+      if (x < minX) minX = x;
+      if (x > maxX) maxX = x;
+      if (y < minY) minY = y;
+      if (y > maxY) maxY = y;
     }
-    return `${x2},${y2}-${x1},${y1}`;
-  }
 
-  function getPieceUnitEdges(piece) {
-    const verts = piece.verts;
-    const edges = [];
-    for (let i = 0; i < verts.length; i++) {
-      const [ax, ay] = verts[i];
-      const [bx, by] = verts[(i + 1) % verts.length];
-      const x1 = Math.round((piece.gx + ax) * 2);
-      const y1 = Math.round((piece.gy + ay) * 2);
-      const x2 = Math.round((piece.gx + bx) * 2);
-      const y2 = Math.round((piece.gy + by) * 2);
-      const dx = x2 - x1;
-      const dy = y2 - y1;
-      const g = gcd(dx, dy);
-      const sx = dx / g;
-      const sy = dy / g;
-      for (let k = 0; k < g; k++) {
-        edges.push(
-          unitEdgeKey(x1 + sx * k, y1 + sy * k, x1 + sx * (k + 1), y1 + sy * (k + 1))
-        );
+    const localCells = [];
+    for (let cy = Math.floor(minY); cy < Math.ceil(maxY); cy++) {
+      for (let cx = Math.floor(minX); cx < Math.ceil(maxX); cx++) {
+        let mask = 0;
+        for (let bi = 0; bi < 32; bi++) {
+          if (pointInPoly(cx + REGION_PTS[bi][0], cy + REGION_PTS[bi][1], verts)) {
+            mask |= 1 << bi;
+          }
+        }
+        if (mask !== 0) localCells.push({ dx: cx, dy: cy, mask: mask | 0 });
       }
     }
-    return edges;
+
+    const downSamples = [];
+    for (let i = 0; i < verts.length; i++) {
+      const [x1, y1] = verts[i];
+      const [x2, y2] = verts[(i + 1) % verts.length];
+      const dx = x2 - x1;
+      const dy = y2 - y1;
+      if (Math.abs(dx) < 1e-6) continue;
+      const mx = (x1 + x2) / 2;
+      const my = (y1 + y2) / 2;
+      if (pointInPoly(mx, my - 0.02, verts) && !pointInPoly(mx, my + 0.02, verts)) {
+        const horizLen = Math.abs(dx);
+        const count = Math.max(2, Math.round(horizLen * 4));
+        const w = horizLen / count;
+        const isFlat = Math.abs(dy) < 1e-6;
+        for (let s = 0; s < count; s++) {
+          const t = (s + 0.5) / count;
+          downSamples.push({
+            lx: x1 + dx * t,
+            ly: y1 + dy * t + 0.02,
+            w,
+            isFlat,
+          });
+        }
+      }
+    }
+
+    cached = {
+      localCells,
+      downSamples,
+      bw: maxX - minX,
+      bh: maxY - minY,
+      minLx: minX,
+      maxLx: maxX,
+      centerLx: (minX + maxX) / 2,
+    };
+    GEOM_CACHE.set(key, cached);
+    return cached;
   }
 
   function getPieceMinGy(piece) {
@@ -862,26 +785,17 @@
   }
 
   function isPieceActive(piece) {
-    return getPieceMaxGy(piece) > 0;
+    return getPieceMinGy(piece) < GRID_ROWS_U;
   }
 
-  function hasCeilingEdge(piece) {
-    if (getPieceMinGy(piece) < 0) return true;
-    const verts = piece.verts;
-    for (let i = 0; i < verts.length; i++) {
-      const y1 = piece.gy + verts[i][1];
-      const y2 = piece.gy + verts[(i + 1) % verts.length][1];
-      if (y1 === 0 && y2 === 0) return true;
-    }
-    return false;
-  }
-
-  function getPieceCenter(piece) {
+  function getPieceCenter(piece, gyOverride = null, gxOverride = null) {
+    const gx = gxOverride !== null ? gxOverride : piece.gx;
+    const gy = gyOverride !== null ? gyOverride : piece.gy;
     let sx = 0;
     let sy = 0;
     for (const [vx, vy] of piece.verts) {
-      sx += piece.gx + vx;
-      sy += piece.gy + vy;
+      sx += gx + vx;
+      sy += gy + vy;
     }
     const n = piece.verts.length;
     return {
@@ -890,93 +804,253 @@
     };
   }
 
-  function detachDisconnectedPieces() {
-    const active = pieces.filter(isPieceActive);
-    const staged = pieces.filter((p) => !isPieceActive(p));
+  function isWorldPointSupported(wx, wy, allPieces, selfId) {
+    if (wy >= GRID_ROWS_U) return true;
+    for (const q of allPieces) {
+      if (q.id === selfId) continue;
+      if (wx < q.gx || wx > q.gx + 2.01 || wy < q.gy || wy > q.gy + 2.01) continue;
+      if (pointInPoly(wx - q.gx, wy - q.gy, q.verts)) {
+        return true;
+      }
+    }
+    return false;
+  }
 
-    const edgeToPieces = new Map();
-    for (const p of active) {
-      for (const ek of getPieceUnitEdges(p)) {
-        if (!edgeToPieces.has(ek)) edgeToPieces.set(ek, []);
-        edgeToPieces.get(ek).push(p);
+  function analyzePieceSupport(piece, allPieces) {
+    const geom = getPieceGeomCache(piece.verts);
+    let total = 0;
+    let supTotal = 0;
+    let flatSup = 0;
+    let leftSup = 0;
+    let rightSup = 0;
+    let leftGap = 0;
+    let rightGap = 0;
+    let slopeLeft = 0;
+    let slopeRight = 0;
+
+    const verts = piece.verts;
+    for (let i = 0; i < verts.length; i++) {
+      const [x1, y1] = verts[i];
+      const [x2, y2] = verts[(i + 1) % verts.length];
+      const dx = x2 - x1;
+      const dy = y2 - y1;
+      if (Math.abs(dx) < 1e-6 || Math.abs(dy) < 1e-6) continue;
+      const mx = (x1 + x2) / 2;
+      const my = (y1 + y2) / 2;
+      if (pointInPoly(mx, my - 0.02, verts) && !pointInPoly(mx, my + 0.02, verts)) {
+        if ((dy / dx) > 0) slopeRight += Math.abs(dx);
+        else slopeLeft += Math.abs(dx);
       }
     }
 
-    const anchoredIds = new Set();
-    const queue = [];
-
-    for (const p of active) {
-      if (hasCeilingEdge(p)) {
-        anchoredIds.add(p.id);
-        queue.push(p);
+    for (const s of geom.downSamples) {
+      total += s.w;
+      const wx = piece.gx + s.lx;
+      const wy = piece.gy + s.ly;
+      const isLeft = s.lx < geom.centerLx - 1e-6;
+      const isRight = s.lx > geom.centerLx + 1e-6;
+      if (isWorldPointSupported(wx, wy, allPieces, piece.id)) {
+        supTotal += s.w;
+        if (s.isFlat) flatSup += s.w;
+        if (isLeft) leftSup += s.w;
+        else if (isRight) rightSup += s.w;
+      } else {
+        if (isLeft) leftGap += s.w;
+        else if (isRight) rightGap += s.w;
       }
     }
 
-    let head = 0;
-    while (head < queue.length) {
-      const curr = queue[head++];
-      for (const ek of getPieceUnitEdges(curr)) {
-        const list = edgeToPieces.get(ek) || [];
-        for (const nb of list) {
-          if (!anchoredIds.has(nb.id)) {
-            anchoredIds.add(nb.id);
-            queue.push(nb);
+    const supRatio = total > 0 ? supTotal / total : 0;
+    const flatRatio = total > 0 ? flatSup / total : 0;
+    const gapRatio = 1 - supRatio;
+    const cradled = leftSup > 1e-6 && rightSup > 1e-6;
+
+    return {
+      gapRatio,
+      supRatio,
+      flatRatio,
+      hasFlatSupport: flatSup > 1e-6,
+      cradled,
+      leftGap,
+      rightGap,
+      slopeLeft,
+      slopeRight,
+    };
+  }
+
+  function canPlacePieceOffset(piece, dx, dy, occ, allPieces) {
+    const geom = getPieceGeomCache(piece.verts);
+    if (piece.gx + geom.minLx + dx < 0 || piece.gx + geom.maxLx + dx > GRID_COLS_U) {
+      return false;
+    }
+    for (const c of geom.localCells) {
+      const nx = piece.gx + c.dx + dx;
+      const ny = piece.gy + c.dy + dy;
+      if (ny >= GRID_ROWS_U || nx < 0 || nx >= GRID_COLS_U) return false;
+      if (ny >= 0 && (occ[ny * GRID_COLS_U + nx] & c.mask) !== 0) return false;
+    }
+    if (dx !== 0) {
+      const hx = piece.gx + dx * 0.5;
+      const hy = piece.gy + dy * 0.5;
+      for (const q of allPieces) {
+        if (q.id === piece.id) continue;
+        if (Math.abs(q.gx - hx) > 2.5 || Math.abs(q.gy - hy) > 2.5) continue;
+        for (const c of geom.localCells) {
+          for (let bi = 0; bi < 32; bi += 2) {
+            const wx = hx + c.dx + REGION_PTS[bi][0];
+            const wy = hy + c.dy + REGION_PTS[bi][1];
+            if (pointInPoly(wx - hx, wy - hy, piece.verts) && pointInPoly(wx - q.gx, wy - q.gy, q.verts)) {
+              return false;
+            }
           }
         }
       }
     }
-
-    const keptActive = [];
-    const detached = [];
-    for (const p of active) {
-      if (anchoredIds.has(p.id)) keptActive.push(p);
-      else detached.push(p);
-    }
-
-    pieces = [...staged, ...keptActive];
-    return detached;
+    return true;
   }
 
-  // =========================================================================
-  // 6. Map-Spawned 3-Pattern Boss Wave
-  // =========================================================================
-  function spawnBossWave(immediate = false) {
-    lastBossLevel = level % 2 === 1 ? level : level - 1;
-    // Pick 3 distinct intersecting-line cutout polygons
-    const pool = SHAPES.filter((s) => s.bossOnly && s.bossLevel <= level);
-    const shuffled = [...pool];
-    for (let i = shuffled.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
-    }
-    const bossShapeIds = shuffled.slice(0, 3).map((s) => s.id);
+  const gravityOcc = new Int32Array(GRID_COLS_U * GRID_ROWS_U);
 
-    if (immediate || pieces.length === 0) {
-      pieces = [];
-      spawnBlockBandAt(0, bossShapeIds);
-      spawnBlockBandAt(-BAND_H);
-      for (const p of pieces) p.prevGy = p.gy;
-    } else {
-      let minGy = Infinity;
-      for (const p of pieces) {
-        if (p.gy < minGy) minGy = p.gy;
-      }
-      if (minGy <= -BAND_H) {
-        // Top staged band is completely above the playfield; replace it so boss pieces enter immediately
-        pieces = pieces.filter((p) => p.gy >= minGy + BAND_H);
-        spawnBlockBandAt(minGy, bossShapeIds);
+  function resolveGravityCollapse() {
+    const anchoredFloor = [];
+    let boardPieces = [];
+    const prePosMap = new Map();
+
+    for (const p of pieces) {
+      prePosMap.set(p.id, { gx: p.gx, gy: p.gy });
+      if (getPieceMaxGy(p) > GRID_ROWS_U) {
+        anchoredFloor.push(p);
       } else {
-        // Queue the boss band directly above the current top band
-        spawnBlockBandAt(minGy - BAND_H, bossShapeIds);
+        boardPieces.push(p);
       }
     }
 
-    sound.playBossSpawn();
-    showCenterLabel("BOSS WAVE", "accent", 1.25);
+    const shatters = [];
+    let rounds = 0;
+
+    while (rounds++ < 24) {
+      let anyChange = false;
+
+      // Iteratively drop or slope-slide unsupported pieces downward (bottom-to-top)
+      let settled = true;
+      while (settled) {
+        settled = false;
+        gravityOcc.fill(0);
+
+        const allPieces = [...boardPieces, ...anchoredFloor];
+        for (const p of allPieces) {
+          const { localCells } = getPieceGeomCache(p.verts);
+          for (const c of localCells) {
+            const cy = p.gy + c.dy;
+            const cx = p.gx + c.dx;
+            if (cy >= 0 && cy < GRID_ROWS_U && cx >= 0 && cx < GRID_COLS_U) {
+              gravityOcc[cy * GRID_COLS_U + cx] |= c.mask;
+            }
+          }
+        }
+
+        boardPieces.sort((a, b) => getPieceMaxGy(b) - getPieceMaxGy(a));
+
+        for (const p of boardPieces) {
+          const { localCells } = getPieceGeomCache(p.verts);
+          for (const c of localCells) {
+            const cy = p.gy + c.dy;
+            const cx = p.gx + c.dx;
+            if (cy >= 0 && cy < GRID_ROWS_U && cx >= 0 && cx < GRID_COLS_U) {
+              gravityOcc[cy * GRID_COLS_U + cx] ^= c.mask;
+            }
+          }
+
+          if (canPlacePieceOffset(p, 0, 1, gravityOcc, allPieces)) {
+            p.gy += 1;
+            settled = true;
+            anyChange = true;
+          } else {
+            const sup = analyzePieceSupport(p, allPieces);
+            const canTrySlide =
+              !sup.cradled &&
+              (sup.flatRatio < 0.35 ||
+                sup.gapRatio > 0.65 ||
+                (!sup.hasFlatSupport && (sup.slopeLeft > 0 || sup.slopeRight > 0)));
+
+            if (canTrySlide) {
+              const leftScore = sup.leftGap + sup.slopeLeft * 0.5;
+              const rightScore = sup.rightGap + sup.slopeRight * 0.5;
+              const dirs = leftScore >= rightScore ? [-1, 1] : [1, -1];
+              for (const dx of dirs) {
+                if (canPlacePieceOffset(p, dx, 1, gravityOcc, allPieces)) {
+                  p.gx += dx;
+                  p.gy += 1;
+                  settled = true;
+                  anyChange = true;
+                  break;
+                }
+              }
+            }
+          }
+
+          for (const c of localCells) {
+            const cy = p.gy + c.dy;
+            const cx = p.gx + c.dx;
+            if (cy >= 0 && cy < GRID_ROWS_U && cx >= 0 && cx < GRID_COLS_U) {
+              gravityOcc[cy * GRID_COLS_U + cx] |= c.mask;
+            }
+          }
+        }
+      }
+
+      // Preserve pieces with a flat supporting base (>= 24%) or cradled support; shatter only unsupported/tipping ones
+      const allPieces = [...boardPieces, ...anchoredFloor];
+      const toBreak = new Set();
+      for (const p of boardPieces) {
+        const sup = analyzePieceSupport(p, allPieces);
+        if (sup.gapRatio <= 1e-6) continue;
+        if ((sup.hasFlatSupport && sup.supRatio >= 0.24) || sup.cradled) continue;
+        toBreak.add(p.id);
+      }
+
+      if (toBreak.size > 0) {
+        const nextBoard = [];
+        for (const p of boardPieces) {
+          if (toBreak.has(p.id)) {
+            const start = prePosMap.get(p.id);
+            shatters.push({
+              piece: p,
+              fromGx: start.gx,
+              fromGy: start.gy,
+              toGx: p.gx,
+              toGy: p.gy,
+            });
+          } else {
+            nextBoard.push(p);
+          }
+        }
+        boardPieces = nextBoard;
+        anyChange = true;
+      }
+
+      if (!anyChange) break;
+    }
+
+    let landedCount = 0;
+    for (const p of boardPieces) {
+      const start = prePosMap.get(p.id);
+      if (p.gx !== start.gx || p.gy !== start.gy) {
+        p.prevGx = start.gx;
+        p.prevGy = start.gy;
+        landedCount += 1;
+      } else {
+        p.prevGx = p.gx;
+        p.prevGy = p.gy;
+      }
+    }
+
+    pieces = [...anchoredFloor, ...boardPieces];
+    return { landedCount, shatters };
   }
 
   // =========================================================================
-  // 7. Organic Mixed-Scale Mosaic Tiler (Supports Rotated/Flipped Pockets!)
+  // 6. Organic Mixed-Scale Mosaic Tiler (Supports Rotated/Flipped Pockets!)
   // =========================================================================
   function transformVerts(verts, rot90Count, flipX, boxW, boxH) {
     let cur = verts.map(([x, y]) => (flipX ? [boxW - x, y] : [x, y]));
@@ -989,350 +1063,221 @@
     return cur;
   }
 
-  function addPiece(gx, gy, shapeId, verts, prevOffset = -1, isBoss = false) {
-    const armoredChance = level >= 3 ? Math.min(0.16, 0.05 + (level - 3) * 0.03) : 0;
-    const hp = !isBoss && gy >= -2 && Math.random() < armoredChance ? 2 : 1;
+  function addPiece(gx, gy, shapeId, verts, prevOffset = 0) {
     pieces.push({
       id: nextPieceId++,
       gx,
       gy,
+      prevGx: gx,
       prevGy: gy + prevOffset,
       shapeId,
       verts,
-      hp,
-      hitFlash: 0,
-      isBoss,
     });
   }
 
-  // Balanced & Adjacency-Diverse Mosaic Tiler
-  // Compact verified pocket library: [w, h, minLevel, hasInternalSameAdj, [[shapeId, verts], ...]]
-  const POCKET_TEMPLATES = [
-    [2,2,7,0,[["pincer_hex",[[0,0],[1,0],[2,1],[1,1],[2,2],[0,1]]],["sm_tri_right",[[2,0],[2,1],[1,0]]],["tri_thin_right",[[0,2],[0,1],[2,2]]],["sm_tri_right",[[2,1],[2,2],[1,1]]]]],
-    [2,2,7,0,[["pincer_hex",[[0,0],[1,0],[2,1],[1,1],[2,2],[0,1]]],["sm_tri_right",[[2,0],[2,1],[1,0]]],["tri_obtuse_s",[[2,2],[1,2],[0,1]]],["sm_tri_right",[[2,1],[2,2],[1,1]]],["sm_tri_right",[[0,2],[0,1],[1,2]]]]],
-    [3,2,7,0,[["pincer_hex",[[0,0],[1,0],[2,1],[1,1],[2,2],[0,1]]],["sm_tri_right",[[2,0],[2,1],[1,0]]],["sm_square",[[2,0],[3,0],[3,1],[2,1]]],["tri_thin_right",[[0,2],[0,1],[2,2]]],["tri_wedge",[[1,1],[3,1],[2,2]]],["sm_tri_right",[[3,2],[2,2],[3,1]]]]],
-    [3,2,7,0,[["pincer_hex",[[0,0],[1,0],[2,1],[1,1],[2,2],[0,1]]],["sm_tri_right",[[2,0],[2,1],[1,0]]],["sm_square",[[2,0],[3,0],[3,1],[2,1]]],["tri_thin_right",[[0,2],[0,1],[2,2]]],["trap_right_s",[[3,2],[2,2],[1,1],[3,1]]]]],
-    [2,2,7,0,[["wave_hex",[[0,0],[1,0],[2,1],[1,1],[2,2],[1,2]]],["sm_tri_right",[[2,0],[2,1],[1,0]]],["tri_thin_right",[[0,2],[1,2],[0,0]]],["sm_tri_right",[[2,1],[2,2],[1,1]]]]],
-    [2,2,7,0,[["wave_hex",[[0,0],[1,0],[2,1],[1,1],[2,2],[1,2]]],["sm_tri_right",[[2,0],[2,1],[1,0]]],["tri_obtuse_s",[[0,0],[0,1],[1,2]]],["sm_tri_right",[[2,1],[2,2],[1,1]]],["sm_tri_right",[[0,2],[0,1],[1,2]]]]],
-    [3,2,7,0,[["wave_hex",[[0,0],[1,0],[2,1],[1,1],[2,2],[1,2]]],["sm_tri_right",[[2,0],[2,1],[1,0]]],["sm_square",[[2,0],[3,0],[3,1],[2,1]]],["tri_thin_right",[[0,2],[1,2],[0,0]]],["tri_wedge",[[1,1],[3,1],[2,2]]],["sm_tri_right",[[3,2],[2,2],[3,1]]]]],
-    [3,2,7,0,[["wave_hex",[[0,0],[1,0],[2,1],[1,1],[2,2],[1,2]]],["sm_tri_right",[[2,0],[2,1],[1,0]]],["sm_square",[[2,0],[3,0],[3,1],[2,1]]],["tri_thin_right",[[0,2],[1,2],[0,0]]],["trap_right_s",[[3,2],[2,2],[1,1],[3,1]]]]],
-    [2,2,7,0,[["claw_hex",[[0,0],[1,0],[2,1],[1,2],[0,1],[1,1]]],["sm_tri_right",[[2,0],[2,1],[1,0]]],["sm_tri_right",[[0,1],[0,0],[1,1]]],["sm_tri_right",[[0,2],[0,1],[1,2]]],["sm_tri_right",[[2,2],[1,2],[2,1]]]]],
-    [3,2,7,0,[["claw_hex",[[0,0],[1,0],[2,1],[1,2],[0,1],[1,1]]],["sm_tri_right",[[2,0],[2,1],[1,0]]],["sm_square",[[2,0],[3,0],[3,1],[2,1]]],["sm_tri_right",[[0,1],[0,0],[1,1]]],["sm_tri_right",[[3,1],[3,2],[2,1]]],["sm_tri_right",[[0,2],[0,1],[1,2]]],["tri_wedge",[[3,2],[1,2],[2,1]]]]],
-    [3,2,7,0,[["claw_hex",[[0,0],[1,0],[2,1],[1,2],[0,1],[1,1]]],["sm_tri_right",[[2,0],[2,1],[1,0]]],["sm_square",[[2,0],[3,0],[3,1],[2,1]]],["sm_tri_right",[[0,1],[0,0],[1,1]]],["trap_right_s",[[3,1],[2,1],[1,2],[3,2]]],["sm_tri_right",[[0,2],[0,1],[1,2]]]]],
-    [2,2,7,0,[["dent_shield",[[0,0],[1,0],[2,1],[2,2],[0,1],[1,1]]],["sm_tri_right",[[2,0],[2,1],[1,0]]],["sm_tri_right",[[0,1],[0,0],[1,1]]],["tri_thin_right",[[0,2],[0,1],[2,2]]]]],
-    [2,2,7,0,[["dent_shield",[[0,0],[1,0],[2,1],[2,2],[0,1],[1,1]]],["sm_tri_right",[[2,0],[2,1],[1,0]]],["sm_tri_right",[[0,1],[0,0],[1,1]]],["tri_obtuse_s",[[2,2],[1,2],[0,1]]],["sm_tri_right",[[0,2],[0,1],[1,2]]]]],
-    [3,2,7,0,[["dent_shield",[[0,0],[1,0],[2,1],[2,2],[0,1],[1,1]]],["sm_tri_right",[[2,0],[2,1],[1,0]]],["sm_tri_right",[[3,0],[3,1],[2,0]]],["sm_tri_right",[[0,1],[0,0],[1,1]]],["tri_thin_right",[[2,2],[3,2],[2,0]]],["tri_obtuse_s",[[3,2],[3,1],[2,0]]],["tri_thin_right",[[0,2],[0,1],[2,2]]]]],
-    [3,2,7,0,[["dent_shield",[[0,0],[1,0],[2,1],[2,2],[0,1],[1,1]]],["sm_tri_right",[[2,0],[2,1],[1,0]]],["sm_tri_right",[[3,0],[3,1],[2,0]]],["sm_tri_right",[[0,1],[0,0],[1,1]]],["tri_thin_right",[[2,2],[3,2],[2,0]]],["tri_obtuse_s",[[3,2],[3,1],[2,0]]],["tri_obtuse_s",[[2,2],[1,2],[0,1]]],["sm_tri_right",[[0,2],[0,1],[1,2]]]]],
-    [2,2,7,0,[["big_notch",[[0,0],[2,0],[2,1],[1,1],[2,2],[1,2],[0,1]]],["sm_tri_right",[[2,1],[2,2],[1,1]]],["sm_tri_right",[[0,2],[0,1],[1,2]]]]],
-    [3,2,7,0,[["big_notch",[[0,0],[2,0],[2,1],[1,1],[2,2],[1,2],[0,1]]],["sm_square",[[2,0],[3,0],[3,1],[2,1]]],["tri_wedge",[[1,1],[3,1],[2,2]]],["sm_tri_right",[[0,2],[0,1],[1,2]]],["sm_tri_right",[[3,2],[2,2],[3,1]]]]],
-    [3,2,7,0,[["big_notch",[[0,0],[2,0],[2,1],[1,1],[2,2],[1,2],[0,1]]],["sm_square",[[2,0],[3,0],[3,1],[2,1]]],["trap_right_s",[[3,2],[2,2],[1,1],[3,1]]],["sm_tri_right",[[0,2],[0,1],[1,2]]]]],
-    [2,2,7,0,[["crown_hept",[[0,0],[1,0],[1,1],[2,0],[2,1],[1,2],[0,1]]],["sm_tri_right",[[1,0],[2,0],[1,1]]],["sm_tri_right",[[0,2],[0,1],[1,2]]],["sm_tri_right",[[2,2],[1,2],[2,1]]]]],
-    [3,2,7,0,[["crown_hept",[[0,0],[1,0],[1,1],[2,0],[2,1],[1,2],[0,1]]],["sm_tri_right",[[1,0],[2,0],[1,1]]],["sm_square",[[2,0],[3,0],[3,1],[2,1]]],["sm_tri_right",[[3,1],[3,2],[2,1]]],["sm_tri_right",[[0,2],[0,1],[1,2]]],["tri_wedge",[[3,2],[1,2],[2,1]]]]],
-    [3,2,7,0,[["crown_hept",[[0,0],[1,0],[1,1],[2,0],[2,1],[1,2],[0,1]]],["sm_tri_right",[[1,0],[2,0],[1,1]]],["sm_square",[[2,0],[3,0],[3,1],[2,1]]],["trap_right_s",[[3,1],[2,1],[1,2],[3,2]]],["sm_tri_right",[[0,2],[0,1],[1,2]]]]],
-    [2,2,7,0,[["notch_step",[[0,0],[1,0],[1,1],[2,1],[2,2],[1,2],[0,1]]],["sm_square",[[1,0],[2,0],[2,1],[1,1]]],["sm_tri_right",[[0,2],[0,1],[1,2]]]]],
-    [3,2,7,0,[["notch_step",[[0,0],[1,0],[1,1],[2,1],[2,2],[1,2],[0,1]]],["sm_square",[[1,0],[2,0],[2,1],[1,1]]],["sm_tri_right",[[2,0],[3,0],[2,1]]],["tri_thin_right",[[3,2],[2,2],[3,0]]],["tri_obtuse_s",[[2,2],[2,1],[3,0]]],["sm_tri_right",[[0,2],[0,1],[1,2]]]]],
-    [3,2,7,0,[["notch_step",[[0,0],[1,0],[1,1],[2,1],[2,2],[1,2],[0,1]]],["sm_square",[[1,0],[2,0],[2,1],[1,1]]],["sm_tri_right",[[2,0],[3,0],[2,1]]],["tri_wedge",[[3,0],[3,2],[2,1]]],["sm_tri_right",[[0,2],[0,1],[1,2]]],["sm_tri_right",[[2,2],[2,1],[3,2]]]]],
-    [2,2,7,0,[["wave_hept",[[0,0],[1,0],[2,1],[1,1],[2,2],[1,2],[0,1]]],["sm_tri_right",[[2,0],[2,1],[1,0]]],["sm_tri_right",[[2,1],[2,2],[1,1]]],["sm_tri_right",[[0,2],[0,1],[1,2]]]]],
-    [3,2,7,0,[["wave_hept",[[0,0],[1,0],[2,1],[1,1],[2,2],[1,2],[0,1]]],["sm_tri_right",[[2,0],[2,1],[1,0]]],["sm_square",[[2,0],[3,0],[3,1],[2,1]]],["tri_wedge",[[1,1],[3,1],[2,2]]],["sm_tri_right",[[0,2],[0,1],[1,2]]],["sm_tri_right",[[3,2],[2,2],[3,1]]]]],
-    [3,2,7,0,[["wave_hept",[[0,0],[1,0],[2,1],[1,1],[2,2],[1,2],[0,1]]],["sm_tri_right",[[2,0],[2,1],[1,0]]],["sm_square",[[2,0],[3,0],[3,1],[2,1]]],["trap_right_s",[[3,2],[2,2],[1,1],[3,1]]],["sm_tri_right",[[0,2],[0,1],[1,2]]]]],
-    [2,2,6,0,[["anvil_hex",[[0,0],[2,0],[1,1],[2,1],[1,2],[0,2]]],["sm_tri_right",[[2,1],[1,1],[2,0]]],["sm_tri_right",[[2,2],[1,2],[2,1]]]]],
-    [3,2,6,0,[["anvil_hex",[[0,0],[2,0],[1,1],[2,1],[1,2],[0,2]]],["sm_square",[[2,0],[3,0],[3,1],[2,1]]],["sm_tri_right",[[2,1],[1,1],[2,0]]],["sm_tri_right",[[3,1],[3,2],[2,1]]],["tri_wedge",[[3,2],[1,2],[2,1]]]]],
-    [3,2,6,0,[["anvil_hex",[[0,0],[2,0],[1,1],[2,1],[1,2],[0,2]]],["sm_square",[[2,0],[3,0],[3,1],[2,1]]],["sm_tri_right",[[2,1],[1,1],[2,0]]],["trap_right_s",[[3,1],[2,1],[1,2],[3,2]]]]],
-    [2,2,6,0,[["split_hex",[[0,0],[2,0],[1,1],[2,1],[2,2],[1,2]]],["tri_thin_right",[[0,2],[1,2],[0,0]]],["sm_tri_right",[[2,1],[1,1],[2,0]]]]],
-    [2,2,6,0,[["split_hex",[[0,0],[2,0],[1,1],[2,1],[2,2],[1,2]]],["tri_obtuse_s",[[0,0],[0,1],[1,2]]],["sm_tri_right",[[2,1],[1,1],[2,0]]],["sm_tri_right",[[0,2],[0,1],[1,2]]]]],
-    [3,2,6,0,[["split_hex",[[0,0],[2,0],[1,1],[2,1],[2,2],[1,2]]],["sm_tri_right",[[3,0],[3,1],[2,0]]],["tri_thin_right",[[0,2],[1,2],[0,0]]],["sm_tri_right",[[2,1],[1,1],[2,0]]],["tri_thin_right",[[2,2],[3,2],[2,0]]],["tri_obtuse_s",[[3,2],[3,1],[2,0]]]]],
-    [3,2,6,0,[["split_hex",[[0,0],[2,0],[1,1],[2,1],[2,2],[1,2]]],["sm_tri_right",[[3,0],[3,1],[2,0]]],["tri_thin_right",[[0,2],[1,2],[0,0]]],["sm_tri_right",[[2,1],[1,1],[2,0]]],["tri_wedge",[[2,2],[2,0],[3,1]]],["sm_tri_right",[[3,2],[2,2],[3,1]]]]],
-    [2,2,6,0,[["p_hex",[[0,0],[2,0],[2,1],[1,1],[1,2],[0,1]]],["sm_square",[[1,1],[2,1],[2,2],[1,2]]],["sm_tri_right",[[0,2],[0,1],[1,2]]]]],
-    [3,2,6,0,[["p_hex",[[0,0],[2,0],[2,1],[1,1],[1,2],[0,1]]],["sm_square",[[2,0],[3,0],[3,1],[2,1]]],["sm_tri_right",[[1,1],[2,1],[1,2]]],["sm_tri_right",[[3,1],[3,2],[2,1]]],["sm_tri_right",[[0,2],[0,1],[1,2]]],["tri_wedge",[[3,2],[1,2],[2,1]]]]],
-    [3,2,6,0,[["p_hex",[[0,0],[2,0],[2,1],[1,1],[1,2],[0,1]]],["sm_square",[[2,0],[3,0],[3,1],[2,1]]],["sm_tri_right",[[1,1],[2,1],[1,2]]],["trap_right_s",[[3,1],[2,1],[1,2],[3,2]]],["sm_tri_right",[[0,2],[0,1],[1,2]]]]],
-    [2,2,6,0,[["thorn_hex",[[0,0],[2,0],[2,1],[1,1],[2,2],[0,1]]],["tri_thin_right",[[0,2],[0,1],[2,2]]],["sm_tri_right",[[2,1],[2,2],[1,1]]]]],
-    [2,2,6,0,[["thorn_hex",[[0,0],[2,0],[2,1],[1,1],[2,2],[0,1]]],["tri_obtuse_s",[[2,2],[1,2],[0,1]]],["sm_tri_right",[[2,1],[2,2],[1,1]]],["sm_tri_right",[[0,2],[0,1],[1,2]]]]],
-    [3,2,6,0,[["thorn_hex",[[0,0],[2,0],[2,1],[1,1],[2,2],[0,1]]],["sm_square",[[2,0],[3,0],[3,1],[2,1]]],["tri_thin_right",[[0,2],[0,1],[2,2]]],["tri_wedge",[[1,1],[3,1],[2,2]]],["sm_tri_right",[[3,2],[2,2],[3,1]]]]],
-    [3,2,6,0,[["thorn_hex",[[0,0],[2,0],[2,1],[1,1],[2,2],[0,1]]],["sm_square",[[2,0],[3,0],[3,1],[2,1]]],["tri_thin_right",[[0,2],[0,1],[2,2]]],["trap_right_s",[[3,2],[2,2],[1,1],[3,1]]]]],
-    [2,2,6,0,[["fang_hex",[[0,0],[2,0],[2,1],[1,1],[2,2],[1,2]]],["tri_thin_right",[[0,2],[1,2],[0,0]]],["sm_tri_right",[[2,1],[2,2],[1,1]]]]],
-    [2,2,6,0,[["fang_hex",[[0,0],[2,0],[2,1],[1,1],[2,2],[1,2]]],["tri_obtuse_s",[[0,0],[0,1],[1,2]]],["sm_tri_right",[[2,1],[2,2],[1,1]]],["sm_tri_right",[[0,2],[0,1],[1,2]]]]],
-    [3,2,6,0,[["fang_hex",[[0,0],[2,0],[2,1],[1,1],[2,2],[1,2]]],["sm_square",[[2,0],[3,0],[3,1],[2,1]]],["tri_thin_right",[[0,2],[1,2],[0,0]]],["tri_wedge",[[1,1],[3,1],[2,2]]],["sm_tri_right",[[3,2],[2,2],[3,1]]]]],
-    [3,2,6,0,[["fang_hex",[[0,0],[2,0],[2,1],[1,1],[2,2],[1,2]]],["sm_square",[[2,0],[3,0],[3,1],[2,1]]],["tri_thin_right",[[0,2],[1,2],[0,0]]],["trap_right_s",[[3,2],[2,2],[1,1],[3,1]]]]],
-    [2,2,6,0,[["horn_hex",[[0,0],[1,0],[1,1],[2,0],[2,1],[1,2]]],["sm_tri_right",[[1,0],[2,0],[1,1]]],["tri_thin_right",[[0,2],[1,2],[0,0]]],["sm_tri_right",[[2,2],[1,2],[2,1]]]]],
-    [2,2,6,0,[["horn_hex",[[0,0],[1,0],[1,1],[2,0],[2,1],[1,2]]],["sm_tri_right",[[1,0],[2,0],[1,1]]],["tri_obtuse_s",[[0,0],[0,1],[1,2]]],["sm_tri_right",[[0,2],[0,1],[1,2]]],["sm_tri_right",[[2,2],[1,2],[2,1]]]]],
-    [3,2,6,0,[["horn_hex",[[0,0],[1,0],[1,1],[2,0],[2,1],[1,2]]],["sm_tri_right",[[1,0],[2,0],[1,1]]],["sm_square",[[2,0],[3,0],[3,1],[2,1]]],["tri_thin_right",[[0,2],[1,2],[0,0]]],["sm_tri_right",[[3,1],[3,2],[2,1]]],["tri_wedge",[[3,2],[1,2],[2,1]]]]],
-    [3,2,6,0,[["horn_hex",[[0,0],[1,0],[1,1],[2,0],[2,1],[1,2]]],["sm_tri_right",[[1,0],[2,0],[1,1]]],["sm_square",[[2,0],[3,0],[3,1],[2,1]]],["tri_thin_right",[[0,2],[1,2],[0,0]]],["trap_right_s",[[3,1],[2,1],[1,2],[3,2]]]]],
-    [2,2,6,0,[["twin_horn",[[0,0],[1,0],[1,1],[2,0],[1,2],[0,1]]],["sm_tri_right",[[1,0],[2,0],[1,1]]],["tri_thin_right",[[2,2],[1,2],[2,0]]],["sm_tri_right",[[0,2],[0,1],[1,2]]]]],
-    [2,2,6,0,[["twin_horn",[[0,0],[1,0],[1,1],[2,0],[1,2],[0,1]]],["sm_tri_right",[[1,0],[2,0],[1,1]]],["tri_obtuse_s",[[2,0],[2,1],[1,2]]],["sm_tri_right",[[0,2],[0,1],[1,2]]],["sm_tri_right",[[2,2],[1,2],[2,1]]]]],
-    [3,2,6,0,[["twin_horn",[[0,0],[1,0],[1,1],[2,0],[1,2],[0,1]]],["sm_tri_right",[[1,0],[2,0],[1,1]]],["sm_square",[[2,0],[3,0],[3,1],[2,1]]],["tri_obtuse_s",[[2,0],[2,1],[1,2]]],["sm_tri_right",[[3,1],[3,2],[2,1]]],["sm_tri_right",[[0,2],[0,1],[1,2]]],["tri_wedge",[[3,2],[1,2],[2,1]]]]],
-    [3,2,6,0,[["twin_horn",[[0,0],[1,0],[1,1],[2,0],[1,2],[0,1]]],["sm_tri_right",[[1,0],[2,0],[1,1]]],["sm_square",[[2,0],[3,0],[3,1],[2,1]]],["tri_obtuse_s",[[2,0],[2,1],[1,2]]],["trap_right_s",[[3,1],[2,1],[1,2],[3,2]]],["sm_tri_right",[[0,2],[0,1],[1,2]]]]],
-    [2,2,6,0,[["step_corner",[[0,0],[1,0],[1,1],[2,1],[1,2],[0,1]]],["sm_square",[[1,0],[2,0],[2,1],[1,1]]],["sm_tri_right",[[0,2],[0,1],[1,2]]],["sm_tri_right",[[2,2],[1,2],[2,1]]]]],
-    [3,2,6,0,[["step_corner",[[0,0],[1,0],[1,1],[2,1],[1,2],[0,1]]],["sm_square",[[1,0],[2,0],[2,1],[1,1]]],["sm_tri_right",[[2,0],[3,0],[2,1]]],["tri_right_big",[[1,2],[3,2],[3,0]]],["sm_tri_right",[[0,2],[0,1],[1,2]]]]],
-    [3,2,6,0,[["step_corner",[[0,0],[1,0],[1,1],[2,1],[1,2],[0,1]]],["sm_square",[[1,0],[2,0],[2,1],[1,1]]],["sm_tri_right",[[2,0],[3,0],[2,1]]],["tri_thin_right",[[3,2],[2,2],[3,0]]],["tri_obtuse",[[3,0],[1,2],[2,2]]],["sm_tri_right",[[0,2],[0,1],[1,2]]]]],
-    [2,2,6,0,[["wing_step",[[0,0],[1,0],[1,1],[2,1],[2,2],[0,1]]],["sm_square",[[1,0],[2,0],[2,1],[1,1]]],["tri_thin_right",[[0,2],[0,1],[2,2]]]]],
-    [2,2,6,0,[["wing_step",[[0,0],[1,0],[1,1],[2,1],[2,2],[0,1]]],["sm_square",[[1,0],[2,0],[2,1],[1,1]]],["tri_obtuse_s",[[2,2],[1,2],[0,1]]],["sm_tri_right",[[0,2],[0,1],[1,2]]]]],
-    [3,2,6,0,[["wing_step",[[0,0],[1,0],[1,1],[2,1],[2,2],[0,1]]],["sm_square",[[1,0],[2,0],[2,1],[1,1]]],["sm_tri_right",[[2,0],[3,0],[2,1]]],["tri_thin_right",[[3,2],[2,2],[3,0]]],["tri_obtuse_s",[[2,2],[2,1],[3,0]]],["tri_thin_right",[[0,2],[0,1],[2,2]]]]],
-    [3,2,6,0,[["wing_step",[[0,0],[1,0],[1,1],[2,1],[2,2],[0,1]]],["sm_square",[[1,0],[2,0],[2,1],[1,1]]],["sm_tri_right",[[2,0],[3,0],[2,1]]],["tri_thin_right",[[3,2],[2,2],[3,0]]],["tri_obtuse_s",[[2,2],[2,1],[3,0]]],["tri_obtuse_s",[[2,2],[1,2],[0,1]]],["sm_tri_right",[[0,2],[0,1],[1,2]]]]],
-    [2,2,5,0,[["fork_pent",[[0,0],[1,0],[1,1],[2,2],[0,1]]],["sm_square",[[1,0],[2,0],[2,1],[1,1]]],["tri_thin_right",[[0,2],[0,1],[2,2]]],["sm_tri_right",[[2,1],[2,2],[1,1]]]]],
-    [2,2,5,0,[["fork_pent",[[0,0],[1,0],[1,1],[2,2],[0,1]]],["sm_square",[[1,0],[2,0],[2,1],[1,1]]],["tri_obtuse_s",[[2,2],[1,2],[0,1]]],["sm_tri_right",[[2,1],[2,2],[1,1]]],["sm_tri_right",[[0,2],[0,1],[1,2]]]]],
-    [3,2,5,0,[["fork_pent",[[0,0],[1,0],[1,1],[2,2],[0,1]]],["sm_square",[[1,0],[2,0],[2,1],[1,1]]],["sm_tri_right",[[2,0],[3,0],[2,1]]],["tri_thin_right",[[3,2],[2,2],[3,0]]],["tri_obtuse_s",[[2,2],[2,1],[3,0]]],["tri_thin_right",[[0,2],[0,1],[2,2]]],["sm_tri_right",[[2,1],[2,2],[1,1]]]]],
-    [3,2,5,0,[["fork_pent",[[0,0],[1,0],[1,1],[2,2],[0,1]]],["sm_square",[[1,0],[2,0],[2,1],[1,1]]],["sm_tri_right",[[2,0],[3,0],[2,1]]],["tri_thin_right",[[3,2],[2,2],[3,0]]],["tri_obtuse_s",[[2,2],[2,1],[3,0]]],["tri_obtuse_s",[[2,2],[1,2],[0,1]]],["sm_tri_right",[[2,1],[2,2],[1,1]]],["sm_tri_right",[[0,2],[0,1],[1,2]]]]],
-    [2,2,5,0,[["z_wing",[[0,0],[1,0],[1,1],[2,2],[1,2]]],["sm_square",[[1,0],[2,0],[2,1],[1,1]]],["tri_thin_right",[[0,2],[1,2],[0,0]]],["sm_tri_right",[[2,1],[2,2],[1,1]]]]],
-    [2,2,5,0,[["z_wing",[[0,0],[1,0],[1,1],[2,2],[1,2]]],["sm_square",[[1,0],[2,0],[2,1],[1,1]]],["tri_obtuse_s",[[0,0],[0,1],[1,2]]],["sm_tri_right",[[2,1],[2,2],[1,1]]],["sm_tri_right",[[0,2],[0,1],[1,2]]]]],
-    [3,2,5,0,[["z_wing",[[0,0],[1,0],[1,1],[2,2],[1,2]]],["sm_square",[[1,0],[2,0],[2,1],[1,1]]],["sm_tri_right",[[2,0],[3,0],[2,1]]],["tri_thin_right",[[0,2],[1,2],[0,0]]],["tri_thin_right",[[3,2],[2,2],[3,0]]],["tri_obtuse_s",[[2,2],[2,1],[3,0]]],["sm_tri_right",[[2,1],[2,2],[1,1]]]]],
-    [3,2,5,0,[["z_wing",[[0,0],[1,0],[1,1],[2,2],[1,2]]],["sm_square",[[1,0],[2,0],[2,1],[1,1]]],["sm_tri_right",[[2,0],[3,0],[2,1]]],["tri_thin_right",[[0,2],[1,2],[0,0]]],["tri_thin_right",[[3,2],[2,2],[3,0]]],["twin_wing",[[3,0],[2,1],[1,1],[2,2]]]]],
-    [2,2,5,0,[["bend_pent",[[0,0],[1,0],[2,1],[1,1],[1,2]]],["sm_tri_right",[[2,0],[2,1],[1,0]]],["tri_thin_right",[[0,2],[1,2],[0,0]]],["sm_square",[[1,1],[2,1],[2,2],[1,2]]]]],
-    [2,2,5,0,[["bend_pent",[[0,0],[1,0],[2,1],[1,1],[1,2]]],["sm_tri_right",[[2,0],[2,1],[1,0]]],["tri_obtuse_s",[[0,0],[0,1],[1,2]]],["sm_square",[[1,1],[2,1],[2,2],[1,2]]],["sm_tri_right",[[0,2],[0,1],[1,2]]]]],
-    [3,2,5,0,[["bend_pent",[[0,0],[1,0],[2,1],[1,1],[1,2]]],["sm_tri_right",[[2,0],[2,1],[1,0]]],["sm_square",[[2,0],[3,0],[3,1],[2,1]]],["tri_thin_right",[[0,2],[1,2],[0,0]]],["sm_tri_right",[[1,1],[2,1],[1,2]]],["sm_tri_right",[[3,1],[3,2],[2,1]]],["tri_wedge",[[3,2],[1,2],[2,1]]]]],
-    [3,2,5,0,[["bend_pent",[[0,0],[1,0],[2,1],[1,1],[1,2]]],["sm_tri_right",[[2,0],[2,1],[1,0]]],["sm_square",[[2,0],[3,0],[3,1],[2,1]]],["tri_thin_right",[[0,2],[1,2],[0,0]]],["sm_tri_right",[[1,1],[2,1],[1,2]]],["trap_right_s",[[3,1],[2,1],[1,2],[3,2]]]]],
-    [2,2,5,0,[["sharp_wing",[[0,0],[1,0],[2,2],[0,1],[1,1]]],["sm_tri_right",[[2,0],[2,1],[1,0]]],["sm_tri_right",[[0,1],[0,0],[1,1]]],["tri_obtuse_s",[[2,2],[2,1],[1,0]]],["tri_thin_right",[[0,2],[0,1],[2,2]]]]],
-    [2,2,5,0,[["sharp_wing",[[0,0],[1,0],[2,2],[0,1],[1,1]]],["sm_tri_right",[[2,0],[2,1],[1,0]]],["sm_tri_right",[[0,1],[0,0],[1,1]]],["tri_obtuse_s",[[2,2],[2,1],[1,0]]],["tri_obtuse_s",[[2,2],[1,2],[0,1]]],["sm_tri_right",[[0,2],[0,1],[1,2]]]]],
-    [3,2,5,0,[["sharp_wing",[[0,0],[1,0],[2,2],[0,1],[1,1]]],["sm_tri_right",[[2,0],[2,1],[1,0]]],["sm_square",[[2,0],[3,0],[3,1],[2,1]]],["sm_tri_right",[[0,1],[0,0],[1,1]]],["tri_obtuse",[[1,0],[3,2],[2,2]]],["tri_thin_right",[[0,2],[0,1],[2,2]]],["sm_tri_right",[[3,1],[3,2],[2,1]]]]],
-    [3,2,5,0,[["sharp_wing",[[0,0],[1,0],[2,2],[0,1],[1,1]]],["sm_tri_right",[[2,0],[2,1],[1,0]]],["sm_square",[[2,0],[3,0],[3,1],[2,1]]],["sm_tri_right",[[0,1],[0,0],[1,1]]],["tri_obtuse",[[1,0],[3,2],[2,2]]],["tri_obtuse_s",[[2,2],[1,2],[0,1]]],["sm_tri_right",[[3,1],[3,2],[2,1]]],["sm_tri_right",[[0,2],[0,1],[1,2]]]]],
-    [2,2,5,0,[["scissor_pent",[[0,0],[1,0],[2,2],[1,1],[1,2]]],["sm_tri_right",[[2,0],[2,1],[1,0]]],["tri_thin_right",[[0,2],[1,2],[0,0]]],["tri_obtuse_s",[[2,2],[2,1],[1,0]]],["sm_tri_right",[[1,2],[1,1],[2,2]]]]],
-    [2,2,5,0,[["scissor_pent",[[0,0],[1,0],[2,2],[1,1],[1,2]]],["sm_tri_right",[[2,0],[2,1],[1,0]]],["tri_obtuse_s",[[0,0],[0,1],[1,2]]],["tri_obtuse_s",[[2,2],[2,1],[1,0]]],["sm_tri_right",[[0,2],[0,1],[1,2]]],["sm_tri_right",[[1,2],[1,1],[2,2]]]]],
-    [3,2,5,0,[["scissor_pent",[[0,0],[1,0],[2,2],[1,1],[1,2]]],["sm_tri_right",[[2,0],[2,1],[1,0]]],["sm_square",[[2,0],[3,0],[3,1],[2,1]]],["tri_thin_right",[[0,2],[1,2],[0,0]]],["tri_obtuse",[[1,0],[3,2],[2,2]]],["sm_tri_right",[[3,1],[3,2],[2,1]]],["sm_tri_right",[[1,2],[1,1],[2,2]]]]],
-    [3,2,5,0,[["scissor_pent",[[0,0],[1,0],[2,2],[1,1],[1,2]]],["sm_tri_right",[[2,0],[2,1],[1,0]]],["sm_square",[[2,0],[3,0],[3,1],[2,1]]],["tri_thin_right",[[0,2],[1,2],[0,0]]],["twin_wing",[[1,0],[2,1],[3,1],[2,2]]],["sm_tri_right",[[1,2],[1,1],[2,2]]],["sm_tri_right",[[3,2],[2,2],[3,1]]]]],
-    [2,2,5,0,[["zig_wing",[[0,0],[1,1],[1,0],[2,1],[1,2]]],["sm_tri_right",[[1,0],[1,1],[0,0]]],["sm_tri_right",[[2,0],[2,1],[1,0]]],["tri_thin_right",[[0,2],[1,2],[0,0]]],["sm_tri_right",[[2,2],[1,2],[2,1]]]]],
-    [2,2,5,0,[["zig_wing",[[0,0],[1,1],[1,0],[2,1],[1,2]]],["sm_tri_right",[[1,0],[1,1],[0,0]]],["sm_tri_right",[[2,0],[2,1],[1,0]]],["tri_obtuse_s",[[0,0],[0,1],[1,2]]],["sm_tri_right",[[0,2],[0,1],[1,2]]],["sm_tri_right",[[2,2],[1,2],[2,1]]]]],
-    [3,2,5,0,[["zig_wing",[[0,0],[1,1],[1,0],[2,1],[1,2]]],["sm_tri_right",[[1,0],[1,1],[0,0]]],["sm_tri_right",[[2,0],[2,1],[1,0]]],["sm_square",[[2,0],[3,0],[3,1],[2,1]]],["tri_thin_right",[[0,2],[1,2],[0,0]]],["sm_tri_right",[[3,1],[3,2],[2,1]]],["tri_wedge",[[3,2],[1,2],[2,1]]]]],
-    [3,2,5,0,[["zig_wing",[[0,0],[1,1],[1,0],[2,1],[1,2]]],["sm_tri_right",[[1,0],[1,1],[0,0]]],["sm_tri_right",[[2,0],[2,1],[1,0]]],["sm_square",[[2,0],[3,0],[3,1],[2,1]]],["tri_thin_right",[[0,2],[1,2],[0,0]]],["trap_right_s",[[3,1],[2,1],[1,2],[3,2]]]]],
-    [2,2,4,0,[["sickle_quad",[[0,0],[2,0],[1,1],[1,2]]],["tri_thin_right",[[0,2],[1,2],[0,0]]],["sm_tri_right",[[2,1],[1,1],[2,0]]],["sm_square",[[1,1],[2,1],[2,2],[1,2]]]]],
-    [2,2,4,0,[["sickle_quad",[[0,0],[2,0],[1,1],[1,2]]],["tri_thin_right",[[0,2],[1,2],[0,0]]],["tri_thin_right",[[2,2],[1,2],[2,0]]],["tri_obtuse_s",[[1,2],[1,1],[2,0]]]]],
-    [3,2,4,0,[["sickle_quad",[[0,0],[2,0],[1,1],[1,2]]],["sm_square",[[2,0],[3,0],[3,1],[2,1]]],["tri_thin_right",[[0,2],[1,2],[0,0]]],["sm_tri_right",[[2,1],[1,1],[2,0]]],["rect_2x1",[[1,1],[3,1],[3,2],[1,2]]]]],
-    [3,2,4,0,[["sickle_quad",[[0,0],[2,0],[1,1],[1,2]]],["sm_square",[[2,0],[3,0],[3,1],[2,1]]],["tri_thin_right",[[0,2],[1,2],[0,0]]],["sm_tri_right",[[2,1],[1,1],[2,0]]],["tri_thin_right",[[1,2],[1,1],[3,2]]],["tri_obtuse_s",[[1,1],[2,1],[3,2]]],["sm_tri_right",[[3,1],[3,2],[2,1]]]]],
-    [2,2,4,0,[["axe_pent",[[0,0],[2,0],[1,1],[1,2],[0,1]]],["sm_tri_right",[[2,1],[1,1],[2,0]]],["sm_square",[[1,1],[2,1],[2,2],[1,2]]],["sm_tri_right",[[0,2],[0,1],[1,2]]]]],
-    [2,2,4,0,[["axe_pent",[[0,0],[2,0],[1,1],[1,2],[0,1]]],["tri_thin_right",[[2,2],[1,2],[2,0]]],["tri_obtuse_s",[[1,2],[1,1],[2,0]]],["sm_tri_right",[[0,2],[0,1],[1,2]]]]],
-    [3,2,4,0,[["axe_pent",[[0,0],[2,0],[1,1],[1,2],[0,1]]],["sm_square",[[2,0],[3,0],[3,1],[2,1]]],["sm_tri_right",[[2,1],[1,1],[2,0]]],["rect_2x1",[[1,1],[3,1],[3,2],[1,2]]],["sm_tri_right",[[0,2],[0,1],[1,2]]]]],
-    [3,2,4,0,[["axe_pent",[[0,0],[2,0],[1,1],[1,2],[0,1]]],["sm_square",[[2,0],[3,0],[3,1],[2,1]]],["sm_tri_right",[[2,1],[1,1],[2,0]]],["tri_thin_right",[[1,2],[1,1],[3,2]]],["tri_obtuse_s",[[1,1],[2,1],[3,2]]],["sm_tri_right",[[3,1],[3,2],[2,1]]],["sm_tri_right",[[0,2],[0,1],[1,2]]]]],
-    [2,2,4,0,[["bent_wing",[[0,0],[2,0],[1,1],[2,2],[1,2]]],["tri_thin_right",[[0,2],[1,2],[0,0]]],["tri_wedge",[[2,0],[2,2],[1,1]]]]],
-    [2,2,4,0,[["bent_wing",[[0,0],[2,0],[1,1],[2,2],[1,2]]],["tri_obtuse_s",[[0,0],[0,1],[1,2]]],["tri_wedge",[[2,0],[2,2],[1,1]]],["sm_tri_right",[[0,2],[0,1],[1,2]]]]],
-    [3,2,4,0,[["bent_wing",[[0,0],[2,0],[1,1],[2,2],[1,2]]],["sm_square",[[2,0],[3,0],[3,1],[2,1]]],["tri_thin_right",[[0,2],[1,2],[0,0]]],["sm_tri_right",[[2,1],[1,1],[2,0]]],["tri_wedge",[[1,1],[3,1],[2,2]]],["sm_tri_right",[[3,2],[2,2],[3,1]]]]],
-    [3,2,4,0,[["bent_wing",[[0,0],[2,0],[1,1],[2,2],[1,2]]],["sm_square",[[2,0],[3,0],[3,1],[2,1]]],["tri_thin_right",[[0,2],[1,2],[0,0]]],["sm_tri_right",[[2,1],[1,1],[2,0]]],["trap_right_s",[[3,2],[2,2],[1,1],[3,1]]]]],
-    [2,2,4,0,[["slant_pent",[[0,0],[1,0],[2,1],[1,2],[1,1]]],["sm_tri_right",[[2,0],[2,1],[1,0]]],["sm_tri_right",[[0,1],[0,0],[1,1]]],["sm_square",[[0,1],[1,1],[1,2],[0,2]]],["sm_tri_right",[[2,2],[1,2],[2,1]]]]],
-    [2,2,4,0,[["slant_pent",[[0,0],[1,0],[2,1],[1,2],[1,1]]],["sm_tri_right",[[2,0],[2,1],[1,0]]],["tri_thin_right",[[0,2],[1,2],[0,0]]],["tri_obtuse_s",[[1,2],[1,1],[0,0]]],["sm_tri_right",[[2,2],[1,2],[2,1]]]]],
-    [3,2,4,0,[["slant_pent",[[0,0],[1,0],[2,1],[1,2],[1,1]]],["sm_tri_right",[[2,0],[2,1],[1,0]]],["sm_square",[[2,0],[3,0],[3,1],[2,1]]],["sm_tri_right",[[0,1],[0,0],[1,1]]],["sm_square",[[0,1],[1,1],[1,2],[0,2]]],["sm_tri_right",[[3,1],[3,2],[2,1]]],["tri_wedge",[[3,2],[1,2],[2,1]]]]],
-    [3,2,4,0,[["slant_pent",[[0,0],[1,0],[2,1],[1,2],[1,1]]],["sm_tri_right",[[2,0],[2,1],[1,0]]],["sm_square",[[2,0],[3,0],[3,1],[2,1]]],["sm_tri_right",[[0,1],[0,0],[1,1]]],["sm_square",[[0,1],[1,1],[1,2],[0,2]]],["trap_right_s",[[3,1],[2,1],[1,2],[3,2]]]]],
-    [2,2,3,0,[["slant_trap",[[0,0],[1,0],[2,1],[2,2]]],["sm_tri_right",[[2,0],[2,1],[1,0]]],["sm_tri_right",[[0,1],[0,0],[1,1]]],["sm_square",[[0,1],[1,1],[1,2],[0,2]]],["sm_tri_right",[[1,2],[1,1],[2,2]]]]],
-    [2,2,3,0,[["slant_trap",[[0,0],[1,0],[2,1],[2,2]]],["sm_tri_right",[[2,0],[2,1],[1,0]]],["sm_tri_right",[[0,1],[0,0],[1,1]]],["trap_right_s",[[0,1],[1,1],[2,2],[0,2]]]]],
-    [3,2,3,0,[["slant_trap",[[0,0],[1,0],[2,1],[2,2]]],["sm_tri_right",[[2,0],[2,1],[1,0]]],["sm_tri_right",[[3,0],[3,1],[2,0]]],["sm_tri_right",[[0,1],[0,0],[1,1]]],["tri_wedge",[[2,2],[2,0],[3,1]]],["sm_square",[[0,1],[1,1],[1,2],[0,2]]],["sm_tri_right",[[1,2],[1,1],[2,2]]],["sm_tri_right",[[3,2],[2,2],[3,1]]]]],
-    [3,2,3,0,[["slant_trap",[[0,0],[1,0],[2,1],[2,2]]],["sm_tri_right",[[2,0],[2,1],[1,0]]],["sm_tri_right",[[3,0],[3,1],[2,0]]],["sm_tri_right",[[0,1],[0,0],[1,1]]],["tri_wedge",[[2,2],[2,0],[3,1]]],["trap_right_s",[[0,1],[1,1],[2,2],[0,2]]],["sm_tri_right",[[3,2],[2,2],[3,1]]]]],
-    [2,2,3,0,[["cut_pent",[[0,0],[1,0],[2,1],[2,2],[0,1]]],["sm_tri_right",[[2,0],[2,1],[1,0]]],["tri_thin_right",[[0,2],[0,1],[2,2]]]]],
-    [3,2,3,0,[["cut_pent",[[0,0],[1,0],[2,1],[2,2],[0,1]]],["sm_tri_right",[[2,0],[2,1],[1,0]]],["sm_tri_right",[[3,0],[3,1],[2,0]]],["tri_wedge",[[2,2],[2,0],[3,1]]],["tri_thin_right",[[0,2],[0,1],[2,2]]],["sm_tri_right",[[3,2],[2,2],[3,1]]]]],
-    [3,2,3,0,[["cut_pent",[[0,0],[1,0],[2,1],[2,2],[0,1]]],["sm_tri_right",[[2,0],[2,1],[1,0]]],["sm_tri_right",[[3,0],[3,1],[2,0]]],["trap_right_s",[[3,2],[3,1],[2,0],[2,2]]],["tri_thin_right",[[0,2],[0,1],[2,2]]]]],
-    [2,2,7,0,[["notch_hept",[[0,0],[2,0],[1,1],[2,1],[2,2],[1,2],[0,1]]],["sm_tri_right",[[2,1],[1,1],[2,0]]],["sm_tri_right",[[0,2],[0,1],[1,2]]]]],
-    [3,2,7,0,[["notch_hept",[[1,0],[3,0],[2,1],[3,1],[3,2],[2,2],[1,1]]],["flag",[[0,2],[2,2],[1,1],[1,0],[0,0]]],["sm_tri_right",[[3,1],[2,1],[3,0]]]]],
-    [3,2,7,0,[["notch_hept",[[0,0],[2,0],[1,1],[2,1],[2,2],[1,2],[0,1]]],["tri_obtuse_s",[[3,0],[2,0],[1,1]]],["wave_pent",[[3,0],[3,2],[2,2],[2,1],[1,1]]],["sm_tri_right",[[0,2],[0,1],[1,2]]]]],
-    [2,2,7,0,[["v_pent",[[0,0],[2,0],[1,1],[2,2],[0,1]]],["tri_wedge",[[2,0],[2,2],[1,1]]],["tri_thin_right",[[0,2],[0,1],[2,2]]]]],
-    [2,2,7,0,[["v_pent",[[0,0],[2,0],[1,1],[2,2],[0,1]]],["tri_wedge",[[2,0],[2,2],[1,1]]],["tri_obtuse_s",[[2,2],[1,2],[0,1]]],["sm_tri_right",[[0,2],[0,1],[1,2]]]]],
-    [3,2,7,0,[["v_pent",[[3,0],[3,2],[2,1],[1,2],[2,0]]],["trap_right",[[0,2],[1,2],[2,0],[0,0]]],["tri_wedge",[[3,2],[1,2],[2,1]]]]],
-    [3,2,7,0,[["v_pent",[[1,0],[3,0],[2,1],[3,2],[1,1]]],["flag",[[0,2],[2,2],[1,1],[1,0],[0,0]]],["tri_wedge",[[3,0],[3,2],[2,1]]],["tri_obtuse_s",[[3,2],[2,2],[1,1]]]]],
-    [2,2,7,0,[["wave_pent",[[0,0],[2,0],[2,1],[1,1],[1,2]]],["tri_thin_right",[[0,2],[1,2],[0,0]]],["sm_square",[[1,1],[2,1],[2,2],[1,2]]]]],
-    [2,2,7,0,[["wave_pent",[[0,0],[2,0],[2,1],[1,1],[1,2]]],["tri_obtuse_s",[[0,0],[0,1],[1,2]]],["sm_square",[[1,1],[2,1],[2,2],[1,2]]],["sm_tri_right",[[0,2],[0,1],[1,2]]]]],
-    [3,2,7,0,[["wave_pent",[[3,0],[3,2],[2,2],[2,1],[1,1]]],["claw",[[0,0],[2,0],[1,1],[2,1],[2,2],[0,2]]],["tri_obtuse_s",[[3,0],[2,0],[1,1]]]]],
-    [3,2,7,0,[["wave_pent",[[1,0],[3,0],[3,1],[2,1],[2,2]]],["tri_obtuse",[[2,2],[0,0],[1,0]]],["tri_right_big",[[0,0],[0,2],[2,2]]],["sm_square",[[2,1],[3,1],[3,2],[2,2]]]]],
-    [2,2,7,0,[["zig_pent",[[0,0],[1,0],[1,1],[2,1],[1,2]]],["sm_square",[[1,0],[2,0],[2,1],[1,1]]],["tri_thin_right",[[0,2],[1,2],[0,0]]],["sm_tri_right",[[2,2],[1,2],[2,1]]]]],
-    [3,2,7,0,[["zig_pent",[[0,0],[1,0],[1,1],[2,1],[1,2]]],["rect_2x1",[[1,0],[3,0],[3,1],[1,1]]],["tri_thin_right",[[0,2],[1,2],[0,0]]],["trap_right_s",[[3,1],[2,1],[1,2],[3,2]]]]],
-    [3,2,7,0,[["zig_pent",[[0,0],[1,0],[1,1],[2,1],[1,2]]],["claw",[[3,2],[1,2],[2,1],[1,1],[1,0],[3,0]]],["tri_thin_right",[[0,2],[1,2],[0,0]]]]],
-    [2,2,7,0,[["c_hex",[[0,0],[1,0],[2,1],[1,1],[1,2],[0,1]]],["sm_tri_right",[[2,0],[2,1],[1,0]]],["sm_square",[[1,1],[2,1],[2,2],[1,2]]],["sm_tri_right",[[0,2],[0,1],[1,2]]]]],
-    [3,2,7,0,[["c_hex",[[0,0],[1,0],[2,1],[1,1],[1,2],[0,1]]],["claw",[[3,0],[1,0],[2,1],[1,1],[1,2],[3,2]]],["sm_tri_right",[[0,2],[0,1],[1,2]]]]],
-    [3,2,7,0,[["c_hex",[[0,0],[1,0],[2,1],[1,1],[1,2],[0,1]]],["tri_right_big",[[3,2],[3,0],[1,0]]],["trap_right_s",[[1,1],[2,1],[3,2],[1,2]]],["sm_tri_right",[[0,2],[0,1],[1,2]]]]],
-    [2,2,7,0,[["fin_pent",[[0,0],[1,0],[2,1],[0,2],[1,1]]],["sm_tri_right",[[2,0],[2,1],[1,0]]],["tri_wedge",[[0,2],[0,0],[1,1]]],["tri_thin_right",[[2,2],[2,1],[0,2]]]]],
-    [3,2,7,0,[["fin_pent",[[0,0],[1,0],[2,1],[0,2],[1,1]]],["crown",[[1,2],[3,2],[3,0],[1,0],[2,1]]],["tri_wedge",[[0,2],[0,0],[1,1]]],["tri_obtuse_s",[[0,2],[1,2],[2,1]]]]],
-    [3,2,7,0,[["fin_pent",[[0,0],[1,0],[2,1],[0,2],[1,1]]],["flag",[[3,0],[1,0],[2,1],[2,2],[3,2]]],["tri_wedge",[[0,2],[0,0],[1,1]]],["tri_thin_right",[[2,2],[2,1],[0,2]]]]],
-    [2,2,7,0,[["shield_wing",[[0,0],[1,0],[2,1],[1,2],[0,2],[1,1]]],["sm_tri_right",[[2,0],[2,1],[1,0]]],["tri_wedge",[[0,2],[0,0],[1,1]]],["sm_tri_right",[[2,2],[1,2],[2,1]]]]],
-    [3,2,7,0,[["shield_wing",[[0,0],[1,0],[2,1],[1,2],[0,2],[1,1]]],["crown",[[1,2],[3,2],[3,0],[1,0],[2,1]]],["tri_wedge",[[0,2],[0,0],[1,1]]]]],
-    [3,2,7,0,[["shield_wing",[[0,0],[1,0],[2,1],[1,2],[0,2],[1,1]]],["tri_right_big",[[3,2],[3,0],[1,0]]],["tri_wedge",[[0,2],[0,0],[1,1]]],["tri_wedge",[[3,2],[1,2],[2,1]]]]],
-    [3,2,6,0,[["bolt_hex",[[3,0],[3,2],[2,1],[2,2],[1,1],[2,0]]],["crown",[[2,0],[0,0],[0,2],[2,2],[1,1]]],["sm_tri_right",[[2,2],[2,1],[3,2]]]]],
-    [3,2,6,0,[["bolt_hex",[[0,0],[2,0],[1,1],[2,1],[1,2],[0,1]]],["para_1",[[3,0],[2,0],[1,1],[2,1]]],["tri_right_big",[[1,2],[3,2],[3,0]]],["sm_tri_right",[[0,2],[0,1],[1,2]]]]],
-    [2,2,6,0,[["wing_m",[[0,0],[1,0],[1,1],[2,0],[1,2]]],["sm_tri_right",[[1,0],[2,0],[1,1]]],["tri_thin_right",[[0,2],[1,2],[0,0]]],["tri_thin_right",[[2,2],[1,2],[2,0]]]]],
-    [2,2,6,0,[["wing_m",[[0,0],[1,0],[1,1],[2,0],[1,2]]],["sm_tri_right",[[1,0],[2,0],[1,1]]],["tri_obtuse_s",[[0,0],[0,1],[1,2]]],["tri_thin_right",[[2,2],[1,2],[2,0]]],["sm_tri_right",[[0,2],[0,1],[1,2]]]]],
-    [3,2,6,0,[["wing_m",[[0,0],[1,0],[1,1],[2,0],[1,2]]],["sm_tri_right",[[1,0],[2,0],[1,1]]],["trap_right",[[3,0],[2,0],[1,2],[3,2]]],["tri_thin_right",[[0,2],[1,2],[0,0]]]]],
-    [3,2,6,0,[["wing_m",[[0,0],[1,0],[1,1],[2,0],[1,2]]],["sm_tri_right",[[1,0],[2,0],[1,1]]],["tri_obtuse",[[1,2],[3,0],[2,0]]],["tri_thin_right",[[0,2],[1,2],[0,0]]],["tri_right_big",[[1,2],[3,2],[3,0]]]]],
-    [2,2,6,0,[["rake",[[0,0],[2,0],[1,1],[2,2],[1,2],[0,1]]],["tri_wedge",[[2,0],[2,2],[1,1]]],["sm_tri_right",[[0,2],[0,1],[1,2]]]]],
-    [3,2,6,0,[["rake",[[1,0],[3,0],[2,1],[3,2],[2,2],[1,1]]],["flag",[[0,2],[2,2],[1,1],[1,0],[0,0]]],["tri_wedge",[[3,0],[3,2],[2,1]]]]],
-    [3,2,6,0,[["rake",[[1,0],[3,0],[2,1],[3,2],[2,2],[1,1]]],["sm_square",[[0,0],[1,0],[1,1],[0,1]]],["tri_wedge",[[3,0],[3,2],[2,1]]],["trap_right_s",[[0,1],[1,1],[2,2],[0,2]]]]],
-    [2,2,6,0,[["hook_sharp",[[0,0],[2,0],[1,1],[2,1],[0,2]]],["sm_tri_right",[[2,1],[1,1],[2,0]]],["tri_thin_right",[[2,2],[2,1],[0,2]]]]],
-    [3,2,6,0,[["hook_sharp",[[0,0],[2,0],[1,1],[2,1],[0,2]]],["para_1",[[3,0],[2,0],[1,1],[2,1]]],["tri_right_big",[[1,2],[3,2],[3,0]]],["tri_obtuse_s",[[0,2],[1,2],[2,1]]]]],
-    [3,2,6,0,[["hook_sharp",[[0,0],[2,0],[1,1],[2,1],[0,2]]],["para_1",[[3,0],[2,0],[1,1],[2,1]]],["trap_right_s",[[2,2],[2,1],[3,0],[3,2]]],["tri_thin_right",[[2,2],[2,1],[0,2]]]]],
-    [2,2,6,0,[["skew_wing",[[0,0],[2,0],[1,1],[2,1],[1,2]]],["tri_thin_right",[[0,2],[1,2],[0,0]]],["sm_tri_right",[[2,1],[1,1],[2,0]]],["sm_tri_right",[[2,2],[1,2],[2,1]]]]],
-    [3,2,6,0,[["skew_wing",[[0,0],[2,0],[1,1],[2,1],[1,2]]],["para_1",[[3,0],[2,0],[1,1],[2,1]]],["tri_thin_right",[[0,2],[1,2],[0,0]]],["tri_right_big",[[1,2],[3,2],[3,0]]]]],
-    [3,2,6,0,[["skew_wing",[[0,0],[2,0],[1,1],[2,1],[1,2]]],["tri_obtuse_s",[[3,0],[2,0],[1,1]]],["hook_sharp",[[3,2],[1,2],[2,1],[1,1],[3,0]]],["tri_thin_right",[[0,2],[1,2],[0,0]]]]],
-    [2,2,6,0,[["concave_hex",[[0,0],[2,0],[1,1],[2,1],[2,2],[0,1]]],["sm_tri_right",[[2,1],[1,1],[2,0]]],["tri_thin_right",[[0,2],[0,1],[2,2]]]]],
-    [3,2,6,0,[["concave_hex",[[0,0],[2,0],[1,1],[2,1],[2,2],[0,1]]],["para_1",[[3,0],[2,0],[1,1],[2,1]]],["trap_right_s",[[2,2],[2,1],[3,0],[3,2]]],["tri_thin_right",[[0,2],[0,1],[2,2]]]]],
-    [3,2,6,0,[["concave_hex",[[0,0],[2,0],[1,1],[2,1],[2,2],[0,1]]],["trap_right_s",[[3,0],[2,0],[1,1],[3,1]]],["tri_thin_right",[[0,2],[0,1],[2,2]]],["sm_square",[[2,1],[3,1],[3,2],[2,2]]]]],
-    [2,2,5,0,[["flag",[[0,0],[2,0],[1,1],[1,2],[0,2]]],["trap_right_s",[[1,2],[1,1],[2,0],[2,2]]]]],
-    [2,2,5,0,[["flag",[[0,0],[2,0],[1,1],[1,2],[0,2]]],["tri_thin_right",[[2,2],[1,2],[2,0]]],["tri_obtuse_s",[[1,2],[1,1],[2,0]]]]],
-    [3,2,5,0,[["flag",[[0,0],[2,0],[1,1],[1,2],[0,2]]],["chamfer_sq",[[3,2],[1,2],[1,1],[2,0],[3,0]]]]],
-    [3,2,5,0,[["flag",[[0,0],[2,0],[1,1],[1,2],[0,2]]],["step_hex",[[1,2],[1,1],[2,0],[3,0],[3,1],[2,1]]],["trap_right_s",[[3,1],[2,1],[1,2],[3,2]]]]],
-    [3,2,5,0,[["gem_pent",[[0,0],[1,0],[2,1],[1,2],[0,1]]],["crown",[[1,2],[3,2],[3,0],[1,0],[2,1]]],["sm_tri_right",[[0,2],[0,1],[1,2]]]]],
-    [3,2,5,0,[["gem_pent",[[0,0],[1,0],[2,1],[1,2],[0,1]]],["tri_right_big",[[3,2],[3,0],[1,0]]],["sm_tri_right",[[0,2],[0,1],[1,2]]],["tri_wedge",[[3,2],[1,2],[2,1]]]]],
-    [2,2,5,0,[["ray_quad",[[0,0],[1,0],[2,1],[1,2]]],["sm_tri_right",[[2,0],[2,1],[1,0]]],["tri_thin_right",[[0,2],[1,2],[0,0]]],["sm_tri_right",[[2,2],[1,2],[2,1]]]]],
-    [3,2,5,0,[["ray_quad",[[0,0],[1,0],[2,1],[1,2]]],["crown",[[1,2],[3,2],[3,0],[1,0],[2,1]]],["tri_thin_right",[[0,2],[1,2],[0,0]]]]],
-    [3,2,5,0,[["ray_quad",[[0,0],[1,0],[2,1],[1,2]]],["tri_right_big",[[3,2],[3,0],[1,0]]],["tri_thin_right",[[0,2],[1,2],[0,0]]],["tri_wedge",[[3,2],[1,2],[2,1]]]]],
-    [2,2,5,0,[["kite_tall",[[0,0],[2,0],[2,1],[1,2]]],["tri_thin_right",[[0,2],[1,2],[0,0]]],["sm_tri_right",[[2,2],[1,2],[2,1]]]]],
-    [3,2,5,0,[["kite_tall",[[3,0],[3,2],[2,2],[1,1]]],["crown",[[2,0],[0,0],[0,2],[2,2],[1,1]]],["tri_obtuse_s",[[3,0],[2,0],[1,1]]]]],
-    [3,2,5,0,[["kite_tall",[[3,0],[3,2],[2,2],[1,1]]],["tri_right_big",[[2,0],[0,0],[0,2]]],["tri_obtuse_s",[[3,0],[2,0],[1,1]]],["tri_wedge",[[2,2],[0,2],[1,1]]]]],
-    [2,2,5,0,[["twin_wing",[[0,0],[1,1],[2,1],[1,2]]],["trap_right_s",[[2,1],[1,1],[0,0],[2,0]]],["tri_thin_right",[[0,2],[1,2],[0,0]]],["sm_tri_right",[[2,2],[1,2],[2,1]]]]],
-    [3,2,5,0,[["twin_wing",[[3,0],[2,1],[2,2],[1,1]]],["crown",[[2,0],[0,0],[0,2],[2,2],[1,1]]],["tri_obtuse_s",[[3,0],[2,0],[1,1]]],["trap_right_s",[[2,2],[2,1],[3,0],[3,2]]]]],
-    [3,2,5,0,[["twin_wing",[[0,0],[1,1],[2,1],[1,2]]],["para_1",[[0,0],[1,0],[2,1],[1,1]]],["crown",[[1,2],[3,2],[3,0],[1,0],[2,1]]],["tri_thin_right",[[0,2],[1,2],[0,0]]]]],
-    [2,2,5,0,[["claw",[[0,0],[2,0],[1,1],[2,1],[2,2],[0,2]]],["sm_tri_right",[[2,1],[1,1],[2,0]]]]],
-    [3,2,5,0,[["claw",[[0,0],[2,0],[1,1],[2,1],[2,2],[0,2]]],["para_1",[[3,0],[2,0],[1,1],[2,1]]],["trap_right_s",[[2,2],[2,1],[3,0],[3,2]]]]],
-    [3,2,5,0,[["claw",[[0,0],[2,0],[1,1],[2,1],[2,2],[0,2]]],["trap_right_s",[[3,0],[2,0],[1,1],[3,1]]],["sm_square",[[2,1],[3,1],[3,2],[2,2]]]]],
-    [3,2,5,0,[["rocket",[[1,0],[0,1],[1,1],[1,2],[2,1]]],["sm_tri_right",[[0,0],[1,0],[0,1]]],["crown",[[1,2],[3,2],[3,0],[1,0],[2,1]]],["sm_square",[[0,1],[1,1],[1,2],[0,2]]]]],
-    [3,2,5,0,[["rocket",[[1,0],[0,1],[1,1],[1,2],[2,1]]],["sm_tri_right",[[0,0],[1,0],[0,1]]],["tri_right_big",[[3,2],[3,0],[1,0]]],["sm_square",[[0,1],[1,1],[1,2],[0,2]]],["tri_wedge",[[3,2],[1,2],[2,1]]]]],
-    [2,2,4,0,[["para_2",[[0,0],[1,0],[2,2],[1,2]]],["tri_thin_right",[[2,0],[1,0],[2,2]]],["tri_obtuse_s",[[0,0],[0,1],[1,2]]],["sm_tri_right",[[0,2],[0,1],[1,2]]]]],
-    [3,2,4,0,[["para_2",[[0,0],[1,0],[2,2],[1,2]]],["trap_right",[[3,2],[2,2],[1,0],[3,0]]],["tri_thin_right",[[0,2],[1,2],[0,0]]]]],
-    [3,2,4,0,[["para_2",[[0,0],[1,0],[2,2],[1,2]]],["tri_right_big",[[3,2],[3,0],[1,0]]],["tri_thin_right",[[0,2],[1,2],[0,0]]],["tri_obtuse",[[1,0],[3,2],[2,2]]]]],
-    [2,2,4,0,[["tri_obtuse",[[0,0],[2,2],[2,1]]],["tri_thin_right",[[2,0],[2,1],[0,0]]],["tri_right_big",[[0,0],[0,2],[2,2]]]]],
-    [2,2,4,0,[["tri_obtuse",[[0,0],[2,2],[2,1]]],["tri_obtuse_s",[[0,0],[1,0],[2,1]]],["sm_tri_right",[[2,0],[2,1],[1,0]]],["tri_right_big",[[0,0],[0,2],[2,2]]]]],
-    [3,2,4,0,[["tri_obtuse",[[2,0],[0,2],[1,2]]],["tri_right_big",[[2,0],[0,0],[0,2]]],["trap_right",[[3,0],[2,0],[1,2],[3,2]]]]],
-    [3,2,4,0,[["tri_obtuse",[[2,0],[0,2],[1,2]]],["tri_right_big",[[2,0],[0,0],[0,2]]],["kite",[[1,2],[2,0],[3,0],[3,1]]],["tri_thin_right",[[3,2],[3,1],[1,2]]]]],
-    [2,2,4,0,[["tri_obtuse_s",[[0,0],[1,0],[2,1]]],["trap_right",[[2,2],[2,1],[0,0],[0,2]]],["sm_tri_right",[[2,0],[2,1],[1,0]]]]],
-    [2,2,4,0,[["tri_obtuse_s",[[0,1],[1,1],[2,2]]],["sm_square",[[0,0],[1,0],[1,1],[0,1]]],["trap_right_s",[[1,0],[1,1],[2,2],[2,0]]],["tri_thin_right",[[0,2],[0,1],[2,2]]]]],
-    [3,2,4,0,[["tri_obtuse_s",[[0,0],[1,0],[2,1]]],["trap_right",[[2,2],[2,1],[0,0],[0,2]]],["trap_right_s",[[3,1],[2,1],[1,0],[3,0]]],["sm_square",[[2,1],[3,1],[3,2],[2,2]]]]],
-    [3,2,4,0,[["tri_obtuse_s",[[0,0],[1,0],[2,1]]],["trap_right",[[2,2],[2,1],[0,0],[0,2]]],["tri_wedge",[[1,0],[3,0],[2,1]]],["trap_right_s",[[2,2],[2,1],[3,0],[3,2]]]]],
-    [2,2,4,0,[["tri_skew",[[0,0],[2,1],[1,2]]],["tri_thin_right",[[2,0],[2,1],[0,0]]],["tri_thin_right",[[0,2],[1,2],[0,0]]],["sm_tri_right",[[2,2],[1,2],[2,1]]]]],
-    [2,2,4,0,[["tri_skew",[[0,0],[2,1],[1,2]]],["tri_obtuse_s",[[0,0],[1,0],[2,1]]],["sm_tri_right",[[2,0],[2,1],[1,0]]],["tri_thin_right",[[0,2],[1,2],[0,0]]],["sm_tri_right",[[2,2],[1,2],[2,1]]]]],
-    [3,2,4,0,[["tri_skew",[[0,0],[2,1],[1,2]]],["tri_obtuse_s",[[0,0],[1,0],[2,1]]],["crown",[[1,2],[3,2],[3,0],[1,0],[2,1]]],["tri_thin_right",[[0,2],[1,2],[0,0]]]]],
-    [3,2,4,0,[["tri_skew",[[0,0],[2,1],[1,2]]],["tri_obtuse_s",[[0,0],[1,0],[2,1]]],["tri_right_big",[[3,2],[3,0],[1,0]]],["tri_thin_right",[[0,2],[1,2],[0,0]]],["tri_wedge",[[3,2],[1,2],[2,1]]]]],
-    [2,2,4,0,[["kite",[[0,0],[2,1],[2,2],[1,2]]],["tri_obtuse_s",[[0,0],[1,0],[2,1]]],["sm_tri_right",[[2,0],[2,1],[1,0]]],["tri_thin_right",[[0,2],[1,2],[0,0]]]]],
-    [3,2,4,0,[["kite",[[1,0],[3,1],[3,2],[2,2]]],["trap_right",[[0,0],[1,0],[2,2],[0,2]]],["tri_thin_right",[[3,0],[3,1],[1,0]]]]],
-    [2,2,4,0,[["dart",[[1,0],[2,2],[1,1],[0,2]]],["tri_thin_right",[[0,0],[1,0],[0,2]]],["sm_tri_right",[[2,0],[2,1],[1,0]]],["tri_obtuse_s",[[2,2],[2,1],[1,0]]],["tri_wedge",[[2,2],[0,2],[1,1]]]]],
-    [3,2,4,0,[["dart",[[1,0],[2,2],[1,1],[0,2]]],["tri_thin_right",[[0,0],[1,0],[0,2]]],["trap_right",[[3,2],[2,2],[1,0],[3,0]]],["tri_wedge",[[2,2],[0,2],[1,1]]]]],
-    [3,2,4,0,[["dart",[[2,1],[0,2],[1,1],[0,0]]],["tri_obtuse_s",[[0,0],[1,0],[2,1]]],["crown",[[1,2],[3,2],[3,0],[1,0],[2,1]]],["tri_wedge",[[0,2],[0,0],[1,1]]],["tri_obtuse_s",[[0,2],[1,2],[2,1]]]]],
-    [2,2,4,0,[["crown",[[0,0],[0,2],[2,2],[2,0],[1,1]]],["tri_wedge",[[0,0],[2,0],[1,1]]]]],
-    [3,2,4,0,[["crown",[[2,0],[0,0],[0,2],[2,2],[1,1]]],["pent_house",[[1,1],[2,0],[3,0],[3,2],[2,2]]]]],
-    [3,2,4,0,[["crown",[[0,0],[0,2],[2,2],[2,0],[1,1]]],["tri_wedge",[[0,0],[2,0],[1,1]]],["rect_2x1",[[3,0],[3,2],[2,2],[2,0]]]]],
-    [2,2,4,0,[["chevron_quad",[[0,0],[2,1],[1,1],[1,2]]],["tri_obtuse_s",[[0,0],[1,0],[2,1]]],["sm_tri_right",[[2,0],[2,1],[1,0]]],["tri_thin_right",[[0,2],[1,2],[0,0]]],["sm_square",[[1,1],[2,1],[2,2],[1,2]]]]],
-    [3,2,4,0,[["chevron_quad",[[1,0],[3,1],[2,1],[2,2]]],["trap_right",[[0,0],[1,0],[2,2],[0,2]]],["tri_thin_right",[[3,0],[3,1],[1,0]]],["sm_square",[[2,1],[3,1],[3,2],[2,2]]]]],
-    [3,2,4,0,[["chevron_quad",[[1,0],[3,1],[2,1],[2,2]]],["tri_obtuse",[[2,2],[0,0],[1,0]]],["tri_thin_right",[[3,0],[3,1],[1,0]]],["tri_right_big",[[0,0],[0,2],[2,2]]],["sm_square",[[2,1],[3,1],[3,2],[2,2]]]]],
-    [2,2,4,0,[["step_hex",[[0,0],[1,0],[2,1],[2,2],[1,2],[1,1]]],["sm_tri_right",[[2,0],[2,1],[1,0]]],["trap_right_s",[[1,2],[1,1],[0,0],[0,2]]]]],
-    [2,2,4,0,[["step_hex",[[0,0],[1,0],[2,1],[2,2],[1,2],[1,1]]],["sm_tri_right",[[2,0],[2,1],[1,0]]],["tri_thin_right",[[0,2],[1,2],[0,0]]],["tri_obtuse_s",[[1,2],[1,1],[0,0]]]]],
-    [3,2,4,0,[["step_hex",[[0,0],[1,0],[2,1],[2,2],[1,2],[1,1]]],["trap_right_s",[[3,1],[2,1],[1,0],[3,0]]],["trap_right_s",[[1,2],[1,1],[0,0],[0,2]]],["sm_square",[[2,1],[3,1],[3,2],[2,2]]]]],
-    [3,2,4,0,[["step_hex",[[0,0],[1,0],[2,1],[2,2],[1,2],[1,1]]],["tri_wedge",[[1,0],[3,0],[2,1]]],["trap_right_s",[[1,2],[1,1],[0,0],[0,2]]],["trap_right_s",[[2,2],[2,1],[3,0],[3,2]]]]],
-    [2,2,3,0,[["tri_iso_big",[[1,0],[0,2],[2,2]]],["tri_thin_right",[[0,0],[1,0],[0,2]]],["tri_thin_right",[[2,0],[1,0],[2,2]]]]],
-    [3,2,3,0,[["tri_iso_big",[[1,0],[0,2],[2,2]]],["tri_thin_right",[[0,0],[1,0],[0,2]]],["trap_right",[[3,2],[2,2],[1,0],[3,0]]]]],
-    [2,2,3,0,[["trap_right",[[0,0],[1,0],[2,2],[0,2]]],["tri_thin_right",[[2,0],[1,0],[2,2]]]]],
-    [3,2,3,0,[["trap_right",[[0,0],[1,0],[2,2],[0,2]]],["tri_thin_right",[[2,0],[1,0],[2,2]]],["rect_2x1",[[3,0],[3,2],[2,2],[2,0]]]]],
-    [2,2,3,0,[["pent_house",[[1,0],[2,1],[2,2],[0,2],[0,1]]],["sm_tri_right",[[0,0],[1,0],[0,1]]],["sm_tri_right",[[2,0],[2,1],[1,0]]]]],
-    [3,2,3,0,[["pent_house",[[2,1],[1,2],[0,2],[0,0],[1,0]]],["tri_right_big",[[3,2],[3,0],[1,0]]],["tri_wedge",[[3,2],[1,2],[2,1]]]]],
-    [2,2,3,0,[["hex_bevel",[[0,0],[1,0],[2,1],[2,2],[1,2],[0,1]]],["sm_tri_right",[[2,0],[2,1],[1,0]]],["sm_tri_right",[[0,2],[0,1],[1,2]]]]],
-    [3,2,3,0,[["hex_bevel",[[0,0],[1,0],[2,1],[2,2],[1,2],[0,1]]],["trap_right_s",[[3,1],[2,1],[1,0],[3,0]]],["sm_square",[[2,1],[3,1],[3,2],[2,2]]],["sm_tri_right",[[0,2],[0,1],[1,2]]]]],
-    [3,2,3,0,[["hex_bevel",[[0,0],[1,0],[2,1],[2,2],[1,2],[0,1]]],["tri_wedge",[[1,0],[3,0],[2,1]]],["trap_right_s",[[2,2],[2,1],[3,0],[3,2]]],["sm_tri_right",[[0,2],[0,1],[1,2]]]]],
-    [2,2,3,0,[["pent_l",[[0,0],[1,0],[1,1],[2,1],[2,2],[0,2]]],["sm_square",[[1,0],[2,0],[2,1],[1,1]]]]],
-    [3,2,3,0,[["pent_l",[[0,0],[1,0],[1,1],[2,1],[2,2],[0,2]]],["rect_2x1",[[1,0],[3,0],[3,1],[1,1]]],["sm_square",[[2,1],[3,1],[3,2],[2,2]]]]],
-    [2,2,3,0,[["chamfer_sq",[[0,0],[2,0],[2,1],[1,2],[0,2]]],["sm_tri_right",[[2,2],[1,2],[2,1]]]]],
-    [3,2,3,0,[["chamfer_sq",[[0,0],[2,0],[2,1],[1,2],[0,2]]],["sm_square",[[2,0],[3,0],[3,1],[2,1]]],["trap_right_s",[[3,1],[2,1],[1,2],[3,2]]]]],
-    [3,2,3,0,[["chamfer_sq",[[0,0],[2,0],[2,1],[1,2],[0,2]]],["trap_right_s",[[2,0],[2,1],[3,2],[3,0]]],["tri_wedge",[[3,2],[1,2],[2,1]]]]],
-    [4,2,2,0,[["diamond",[[2,0],[3,1],[2,2],[1,1]]],["tri_right_big",[[2,0],[0,0],[0,2]]],["tri_right_big",[[4,2],[4,0],[2,0]]],["tri_wedge",[[2,2],[0,2],[1,1]]],["tri_wedge",[[4,2],[2,2],[3,1]]]]],
-    [4,2,2,0,[["diamond",[[2,0],[3,1],[2,2],[1,1]]],["tri_right_big",[[2,0],[0,0],[0,2]]],["para_1",[[2,0],[3,0],[4,1],[3,1]]],["sm_tri_right",[[4,0],[4,1],[3,0]]],["trap_right_s",[[4,1],[3,1],[2,2],[4,2]]],["tri_wedge",[[2,2],[0,2],[1,1]]]]],
-    [2,2,2,0,[["tri_wedge",[[0,0],[2,0],[1,1]]],["para_1",[[1,2],[1,1],[0,0],[0,1]]],["trap_right_s",[[1,2],[1,1],[2,0],[2,2]]],["sm_tri_right",[[0,2],[0,1],[1,2]]]]],
-    [2,2,2,0,[["tri_wedge",[[0,0],[2,0],[1,1]]],["trap_right_s",[[1,2],[1,1],[0,0],[0,2]]],["sm_tri_right",[[2,1],[1,1],[2,0]]],["sm_square",[[1,1],[2,1],[2,2],[1,2]]]]],
-    [3,2,2,0,[["tri_wedge",[[0,0],[2,0],[1,1]]],["trap_right_s",[[3,0],[2,0],[1,1],[3,1]]],["trap_right_s",[[1,2],[1,1],[0,0],[0,2]]],["rect_2x1",[[1,1],[3,1],[3,2],[1,2]]]]],
-    [3,2,2,0,[["tri_wedge",[[0,0],[2,0],[1,1]]],["para_1",[[3,0],[2,0],[1,1],[2,1]]],["trap_right_s",[[1,2],[1,1],[0,0],[0,2]]],["trap_right_s",[[2,2],[2,1],[3,0],[3,2]]],["sm_square",[[1,1],[2,1],[2,2],[1,2]]]]],
-    [2,2,2,0,[["trap_right_s",[[0,0],[1,0],[2,1],[0,1]]],["sm_tri_right",[[2,0],[2,1],[1,0]]],["rect_2x1",[[0,1],[2,1],[2,2],[0,2]]]]],
-    [2,2,2,0,[["trap_right_s",[[0,1],[1,1],[2,2],[0,2]]],["tri_right_big",[[2,2],[2,0],[0,0]]],["sm_tri_right",[[0,1],[0,0],[1,1]]]]],
-    [3,2,2,0,[["trap_right_s",[[1,0],[1,1],[0,2],[0,0]]],["square",[[1,0],[3,0],[3,2],[1,2]]],["sm_tri_right",[[1,2],[0,2],[1,1]]]]],
-    [3,2,2,0,[["trap_right_s",[[2,0],[2,1],[1,2],[1,0]]],["rect_2x1",[[1,0],[1,2],[0,2],[0,0]]],["rect_2x1",[[3,0],[3,2],[2,2],[2,0]]],["sm_tri_right",[[2,2],[1,2],[2,1]]]]],
-    [2,2,2,0,[["para_1",[[0,0],[1,0],[2,1],[1,1]]],["sm_tri_right",[[2,0],[2,1],[1,0]]],["trap_right_s",[[1,2],[1,1],[0,0],[0,2]]],["sm_square",[[1,1],[2,1],[2,2],[1,2]]]]],
-    [3,2,2,0,[["para_1",[[0,0],[1,0],[2,1],[1,1]]],["trap_right_s",[[3,1],[2,1],[1,0],[3,0]]],["trap_right_s",[[1,2],[1,1],[0,0],[0,2]]],["rect_2x1",[[1,1],[3,1],[3,2],[1,2]]]]],
-    [2,2,1,0,[["square",[[0,0],[2,0],[2,2],[0,2]]]]],
-    [3,2,1,0,[["square",[[0,0],[2,0],[2,2],[0,2]]],["rect_2x1",[[3,0],[3,2],[2,2],[2,0]]]]],
-    [2,2,1,0,[["tri_right_big",[[0,0],[0,2],[2,2]]],["sm_tri_right",[[1,0],[1,1],[0,0]]],["sm_square",[[1,0],[2,0],[2,1],[1,1]]],["sm_tri_right",[[2,1],[2,2],[1,1]]]]],
-    [3,2,2,0,[["diamond",[[1,0],[2,1],[1,2],[0,1]]],["sm_tri_right",[[0,0],[1,0],[0,1]]],["tri_right_big",[[3,2],[3,0],[1,0]]],["sm_tri_right",[[0,2],[0,1],[1,2]]],["tri_wedge",[[3,2],[1,2],[2,1]]]]],
-    [3,2,2,0,[["tri_right_big",[[0,0],[0,2],[2,2]]],["trap_right_s",[[2,1],[1,1],[0,0],[2,0]]],["rect_2x1",[[3,0],[3,2],[2,2],[2,0]]],["sm_tri_right",[[2,1],[2,2],[1,1]]]]],
-    [3,2,2,0,[["tri_right_big",[[0,0],[0,2],[2,2]]],["para_1",[[0,0],[1,0],[2,1],[1,1]]],["trap_right_s",[[3,1],[2,1],[1,0],[3,0]]],["sm_tri_right",[[2,1],[2,2],[1,1]]],["sm_square",[[2,1],[3,1],[3,2],[2,2]]]]],
-    [3,2,2,0,[["para_1",[[0,0],[1,0],[2,1],[1,1]]],["trap_right_s",[[3,1],[2,1],[1,0],[3,0]]],["sm_tri_right",[[0,1],[0,0],[1,1]]],["rect_2x1",[[0,1],[2,1],[2,2],[0,2]]],["sm_square",[[2,1],[3,1],[3,2],[2,2]]]]],
-    [2,1,1,0,[["rect_2x1",[[0,0],[2,0],[2,1],[0,1]]]]],
-    [2,1,2,1,[["tri_thin_right",[[0,0],[2,0],[0,1]]],["tri_thin_right",[[2,0],[2,1],[0,1]]]]],
-    [2,1,2,0,[["trap_right_s",[[0,0],[1,0],[2,1],[0,1]]],["sm_tri_right",[[1,0],[2,0],[2,1]]]]],
-    [2,1,2,0,[["para_1",[[0,0],[1,0],[2,1],[1,1]]],["sm_tri_right",[[0,0],[1,1],[0,1]]],["sm_tri_right",[[1,0],[2,0],[2,1]]]]],
-    [1,1,1,0,[["sm_square",[[0,0],[1,0],[1,1],[0,1]]]]],
-    // Boss-exclusive intersecting-line cutout pockets (minLevel: 99)
-    [2,1,99,0,[["cross_tri_s",[[0,0],[1,0],[0.5,0.5]]],["cross_notch_sq",[[0,0],[0.5,0.5],[1,0],[1,1],[0,1]]],["sm_square",[[1,0],[2,0],[2,1],[1,1]]]]],
-    [2,1,99,0,[["cross_wedge_s",[[0,0],[1,0],[1,0.5]]],["cross_trap_half",[[0,0],[1,0.5],[1,1],[0,1]]],["sm_square",[[1,0],[2,0],[2,1],[1,1]]]]],
-    [2,1,99,0,[["cross_tri_wide",[[0,0],[2,0],[1,0.5]]],["cross_notch_2x1",[[0,0],[1,0.5],[2,0],[2,1],[0,1]]]]],
-    [2,1,99,0,[["cross_step_2x1",[[0,0],[1,0],[1,0.5],[2,1],[0,1]]],["cross_trap_half",[[1,0],[2,0],[2,1],[1,0.5]]]]],
-    [2,1,99,0,[["cross_arrow",[[1,0],[2,1],[1,0.5],[0,1]]],["cross_tri_wide",[[0,1],[2,1],[1,0.5]]],["sm_tri_right",[[0,0],[1,0],[0,1]]],["sm_tri_right",[[2,0],[2,1],[1,0]]]]],
-    [2,1,99,0,[["cross_tri_side",[[0,0],[1,0.5],[0,1]]],["cross_tri_side",[[2,0],[2,1],[1,0.5]]],["cross_tri_wide",[[0,0],[2,0],[1,0.5]]],["cross_tri_wide",[[2,1],[0,1],[1,0.5]]]]],
-    [2,1,99,0,[["cross_twin_notch",[[0,0],[0.5,0.5],[1,0],[1.5,0.5],[2,0],[2,1],[0,1]]],["cross_tri_s",[[0,0],[1,0],[0.5,0.5]]],["cross_tri_s",[[1,0],[2,0],[1.5,0.5]]]]],
-    [2,2,99,0,[["cross_v_shield",[[0,0],[1,0.5],[2,0],[2,1],[1,2],[0,1]]],["cross_tri_wide",[[0,0],[2,0],[1,0.5]]],["sm_tri_right",[[0,1],[1,2],[0,2]]],["sm_tri_right",[[2,1],[2,2],[1,2]]]]],
-    [2,2,99,0,[["cross_fang_2x2",[[0,0],[2,0],[1,0.5],[1,2],[0,2]]],["cross_blade_2x2",[[2,0],[2,2],[1,2],[1,0.5]]]]],
-    [2,2,99,0,[["cross_wing_2x2",[[0,0],[2,0],[1.5,0.5],[2,1],[0,2]]],["cross_tri_s",[[2,0],[2,1],[1.5,0.5]]],["tri_thin_right",[[2,1],[2,2],[0,2]]]]],
-    [2,2,99,0,[["cross_bevel_2x2",[[0,0],[1,0],[1.5,0.5],[1,1],[2,2],[0,2]]],["cross_tri_s",[[1,0],[2,0],[1.5,0.5]]],["tri_wedge",[[2,0],[2,2],[1,1]]]]],
-    [2,2,99,0,[["cross_ribbon_cut",[[0,0],[2,0],[1.5,0.5],[2,1],[2,2],[0,2],[0.5,1.5],[0,1]]],["cross_tri_s",[[2,0],[2,1],[1.5,0.5]]],["cross_tri_s",[[0,1],[0.5,1.5],[0,2]]]]],
+  // Uniform Exact Subcell Mosaic Tiler (32-region exact cell partition)
+  // All edges across the 74 shapes have |dx|,|dy| in {0,1,2} with gcd<=1 except
+  // diagonals/knight moves, partitioning each 1x1 grid cell into 32 regions.
+  const BAND_H = 4;
+  const REGION_PTS = [
+    [0.1775, 0.2428], [0.3, 0.0667], [0.7, 0.0667], [0.8225, 0.2428],
+    [0.0667, 0.3], [0.2461, 0.178], [0.5, 0.15], [0.7539, 0.178],
+    [0.9333, 0.3], [0.411, 0.2612], [0.589, 0.2612], [0.5, 0.3602],
+    [0.2612, 0.4111], [0.3611, 0.4986], [0.6389, 0.4986], [0.7389, 0.4111],
+    [0.15, 0.5], [0.85, 0.5], [0.0667, 0.7], [0.5, 0.638],
+    [0.9333, 0.7], [0.2612, 0.589], [0.7389, 0.589], [0.178, 0.7539],
+    [0.822, 0.7539], [0.2428, 0.8225], [0.411, 0.7389], [0.589, 0.7389],
+    [0.7572, 0.8225], [0.5, 0.85], [0.3, 0.9333], [0.7, 0.9333],
   ];
 
-  const BAND_H = 4;
-  const encodeBandPt = (x, y) => (Math.round(y * 2) << 6) | Math.round(x * 2);
-  const encodeBandEdge = (x1, y1, x2, y2) => {
-    const p1 = encodeBandPt(x1, y1);
-    const p2 = encodeBandPt(x2, y2);
-    return p1 < p2 ? (p1 << 12) | p2 : (p2 << 12) | p1;
-  };
+  function pointInPoly(px, py, verts) {
+    let inside = false;
+    for (let i = 0, j = verts.length - 1; i < verts.length; j = i++) {
+      const [xi, yi] = verts[i];
+      const [xj, yj] = verts[j];
+      if ((yi > py) !== (yj > py) && px < ((xj - xi) * (py - yi)) / (yj - yi) + xi) {
+        inside = !inside;
+      }
+    }
+    return inside;
+  }
 
-  const POCKET_VARIANTS = [];
-  const VARIANTS_BY_SHAPE = new Map();
-  const VARIANTS_BY_SIZE = new Map();
+  const BAND_EDGE_ID_MAP = new Map();
+  function getBandEdgeId(x1, y1, x2, y2) {
+    const ax = Math.round(x1 * 2);
+    const ay = Math.round(y1 * 2);
+    const bx = Math.round(x2 * 2);
+    const by = Math.round(y2 * 2);
+    const p1 = (ay << 6) | ax;
+    const p2 = (by << 6) | bx;
+    const k = p1 < p2 ? (p1 << 12) | p2 : (p2 << 12) | p1;
+    let id = BAND_EDGE_ID_MAP.get(k);
+    if (id === undefined) {
+      id = BAND_EDGE_ID_MAP.size;
+      BAND_EDGE_ID_MAP.set(k, id);
+    }
+    return id;
+  }
 
-  for (const [baseW, baseH, minLevel, hasInternalSameAdj, rawItems] of POCKET_TEMPLATES) {
+  const SHAPE_INDEX = new Map(SHAPES.map((s, idx) => [s.id, idx]));
+  const SHAPE_ORIENTATIONS = [];
+
+  for (let sIdx = 0; sIdx < SHAPES.length; sIdx++) {
+    const s = SHAPES[sIdx];
+    const xs = s.verts.map((v) => v[0]);
+    const ys = s.verts.map((v) => v[1]);
+    const minX = Math.min(...xs);
+    const minY = Math.min(...ys);
+    const normVerts = s.verts.map(([x, y]) => [x - minX, y - minY]);
+    const bw = Math.max(...normVerts.map((v) => v[0]));
+    const bh = Math.max(...normVerts.map((v) => v[1]));
     const seen = new Set();
+
     for (let f = 0; f < 2; f++) {
       for (let r = 0; r < 4; r++) {
-        const items = rawItems.map(([shapeId, verts]) => ({
-          shapeId,
-          verts: transformVerts(verts, r, f === 1, baseW, baseH),
-        }));
-        const w = r % 2 === 1 ? baseH : baseW;
-        const h = r % 2 === 1 ? baseW : baseH;
-        const sig = items
-          .map((it) => it.shapeId + ":" + it.verts.map((v) => v[0] + "," + v[1]).join(";"))
-          .sort()
-          .join("|");
+        const tv = transformVerts(normVerts, r, f === 1, bw, bh);
+        const txs = tv.map((v) => v[0]);
+        const tys = tv.map((v) => v[1]);
+        const tminX = Math.min(...txs);
+        const tminY = Math.min(...tys);
+        const shifted = tv.map(([x, y]) => [x - tminX, y - tminY]);
+        const w = Math.max(...shifted.map((v) => v[0]));
+        const h = Math.max(...shifted.map((v) => v[1]));
+
+        const es = [];
+        for (let i = 0; i < shifted.length; i++) {
+          const [x1, y1] = shifted[i];
+          const [x2, y2] = shifted[(i + 1) % shifted.length];
+          const a = `${x1},${y1}`;
+          const b = `${x2},${y2}`;
+          es.push(a < b ? `${a}-${b}` : `${b}-${a}`);
+        }
+        const sig = es.sort().join("|");
         if (seen.has(sig)) continue;
         seen.add(sig);
 
-        const countsMap = new Map();
-        for (const it of items) {
-          it.localEdges = [];
-          for (let i = 0; i < it.verts.length; i++) {
-            const [x1, y1] = it.verts[i];
-            const [x2, y2] = it.verts[(i + 1) % it.verts.length];
-            const x1_2 = Math.round(x1 * 2);
-            const y1_2 = Math.round(y1 * 2);
-            const x2_2 = Math.round(x2 * 2);
-            const y2_2 = Math.round(y2 * 2);
-            const dx2 = x2_2 - x1_2;
-            const dy2 = y2_2 - y1_2;
-            const g = gcd(dx2, dy2);
-            for (let k = 0; k < g; k++) {
-              it.localEdges.push([
-                (x1_2 + (dx2 / g) * k) / 2,
-                (y1_2 + (dy2 / g) * k) / 2,
-                (x1_2 + (dx2 / g) * (k + 1)) / 2,
-                (y1_2 + (dy2 / g) * (k + 1)) / 2,
-              ]);
+        const cells = [];
+        for (let cy = 0; cy < h; cy++) {
+          for (let cx = 0; cx < w; cx++) {
+            let mask = 0;
+            for (let bi = 0; bi < 32; bi++) {
+              if (pointInPoly(cx + REGION_PTS[bi][0], cy + REGION_PTS[bi][1], shifted)) {
+                mask |= 1 << bi;
+              }
             }
+            if (mask !== 0) cells.push({ dx: cx, dy: cy, mask: mask | 0 });
           }
-          countsMap.set(it.shapeId, (countsMap.get(it.shapeId) || 0) + 1);
         }
 
-        const variant = {
+        const localEdges = [];
+        for (let i = 0; i < shifted.length; i++) {
+          const [x1, y1] = shifted[i];
+          const [x2, y2] = shifted[(i + 1) % shifted.length];
+          const x1_2 = Math.round(x1 * 2);
+          const y1_2 = Math.round(y1 * 2);
+          const x2_2 = Math.round(x2 * 2);
+          const y2_2 = Math.round(y2 * 2);
+          const dx2 = x2_2 - x1_2;
+          const dy2 = y2_2 - y1_2;
+          const g = gcd(dx2, dy2);
+          for (let k = 0; k < g; k++) {
+            localEdges.push([
+              (x1_2 + (dx2 / g) * k) / 2,
+              (y1_2 + (dy2 / g) * k) / 2,
+              (x1_2 + (dx2 / g) * (k + 1)) / 2,
+              (y1_2 + (dy2 / g) * (k + 1)) / 2,
+            ]);
+          }
+        }
+
+        const edgeIdsByPos = [];
+        for (let fy = 0; fy <= BAND_H - h; fy++) {
+          for (let fx = 0; fx <= GRID_COLS_U - w; fx++) {
+            const arr = new Int16Array(localEdges.length);
+            for (let ei = 0; ei < localEdges.length; ei++) {
+              const [x1, y1, x2, y2] = localEdges[ei];
+              arr[ei] = getBandEdgeId(fx + x1, fy + y1, fx + x2, fy + y2);
+            }
+            edgeIdsByPos.push(arr);
+          }
+        }
+
+        SHAPE_ORIENTATIONS.push({
+          shapeId: s.id,
+          shapeIdx: sIdx,
+          unlockLevel: s.unlockLevel,
           w,
           h,
-          minLevel,
-          hasInternalSameAdj: hasInternalSameAdj === 1,
-          items,
-          counts: [...countsMap.entries()],
-        };
-        POCKET_VARIANTS.push(variant);
+          strideX: GRID_COLS_U - w + 1,
+          verts: shifted,
+          cells,
+          localEdges,
+          edgeIdsByPos,
+        });
+      }
+    }
+  }
 
-        const sizeKey = `${w}x${h}`;
-        if (!VARIANTS_BY_SIZE.has(sizeKey)) VARIANTS_BY_SIZE.set(sizeKey, []);
-        VARIANTS_BY_SIZE.get(sizeKey).push(variant);
-
-        for (const [shapeId] of variant.counts) {
-          if (!VARIANTS_BY_SHAPE.has(shapeId)) VARIANTS_BY_SHAPE.set(shapeId, []);
-          VARIANTS_BY_SHAPE.get(shapeId).push(variant);
+  const TOTAL_BAND_EDGE_IDS = BAND_EDGE_ID_MAP.size;
+  const COVER_BY_BIT = Array.from({ length: 32 }, () => []);
+  for (const orient of SHAPE_ORIENTATIONS) {
+    for (const c of orient.cells) {
+      for (let bit = 0; bit < 32; bit++) {
+        if ((c.mask >>> bit) & 1) {
+          COVER_BY_BIT[bit].push({ orient, anchorDx: c.dx, anchorDy: c.dy, anchorMask: c.mask });
         }
       }
     }
+  }
+
+  const tilerOcc = new Int32Array(GRID_COLS_U * BAND_H);
+  const tilerEdgeOwner = new Int16Array(TOTAL_BAND_EDGE_IDS);
+  const tilerSeamEdgeOwner = new Int16Array(TOTAL_BAND_EDGE_IDS);
+  const tilerShapeCount = new Float64Array(SHAPES.length);
+  const tilerShapeLimit = new Float64Array(SHAPES.length);
+  const tilerStatBias = new Float64Array(SHAPES.length);
+  const tilerBoardBias = new Float64Array(SHAPES.length);
+  const SM_SQUARE_IDX = SHAPE_INDEX.get("sm_square");
+  const SM_TRI_IDX = SHAPE_INDEX.get("sm_tri_right");
+  const TRI_THIN_IDX = SHAPE_INDEX.get("tri_thin_right");
+  const TRI_BIG_IDX = SHAPE_INDEX.get("tri_right_big");
+
+  function getBandVarietyCap(lv) {
+    if (lv <= 1) return 5;
+    if (lv === 2) return 6;
+    if (lv === 3) return 7;
+    if (lv === 4) return 8;
+    if (lv <= 6) return 9;
+    return 10;
+  }
+
+  function selectBandPool(unlockedIds, cap, forceBothFillers = false) {
+    if (unlockedIds.length <= cap) {
+      return new Set(unlockedIds.map((id) => SHAPE_INDEX.get(id)));
+    }
+    const selected = new Set();
+    selected.add(SM_SQUARE_IDX);
+    if (forceBothFillers || Math.random() < 0.5) {
+      selected.add(SM_TRI_IDX);
+    }
+
+    const rest = unlockedIds
+      .map((id) => SHAPE_INDEX.get(id))
+      .filter((idx) => !selected.has(idx))
+      .map((idx) => {
+        const s = SHAPES[idx];
+        const newBoost = s.unlockLevel === level ? -0.6 : 0;
+        return {
+          idx,
+          priority: (spawnStats[s.id] || 0) + newBoost + Math.random() * 0.75,
+        };
+      })
+      .sort((a, b) => a.priority - b.priority);
+
+    for (let i = 0; i < rest.length && selected.size < cap; i++) {
+      selected.add(rest[i].idx);
+    }
+    return selected;
   }
 
   function syncSpawnStats(unlockedIds) {
@@ -1354,17 +1299,184 @@
     }
   }
 
-  function spawnBlockBandAt(gyTop, bossShapeIds = []) {
+  function trySolveBand(activePool, bandCap, allowAdj, maxNodes, allowSelfIdxSet) {
+    const W = GRID_COLS_U;
+    const H = BAND_H;
+    tilerOcc.fill(0);
+    tilerEdgeOwner.set(tilerSeamEdgeOwner);
+
+    let minPoolStat = Infinity;
+    for (const idx of activePool) {
+      const v = spawnStats[SHAPES[idx].id] || 0;
+      if (v < minPoolStat) minPoolStat = v;
+    }
+
+    for (let i = 0; i < SHAPES.length; i++) {
+      if (activePool.has(i)) {
+        tilerShapeCount[i] = 0;
+        tilerShapeLimit[i] = bandCap;
+        tilerStatBias[i] = ((spawnStats[SHAPES[i].id] || 0) - minPoolStat) * 0.25;
+      } else {
+        tilerShapeCount[i] = 0;
+        tilerShapeLimit[i] = -1;
+        tilerStatBias[i] = 0;
+      }
+    }
+
+    const activeCover = new Array(32);
+    for (let bit = 0; bit < 32; bit++) {
+      const src = COVER_BY_BIT[bit];
+      const dst = [];
+      for (let i = 0; i < src.length; i++) {
+        const c = src[i];
+        if (activePool.has(c.orient.shapeIdx)) {
+          dst.push(c);
+        }
+      }
+      activeCover[bit] = dst;
+    }
+
+    const placed = [];
+
+    function canPlace(orient, fx, fy) {
+      if (fx < 0 || fy < 0 || fx + orient.w > W || fy + orient.h > H) return false;
+      const sIdx = orient.shapeIdx;
+      if (tilerShapeCount[sIdx] >= tilerShapeLimit[sIdx]) return false;
+      const cells = orient.cells;
+      for (let i = 0; i < cells.length; i++) {
+        const c = cells[i];
+        if ((tilerOcc[(fy + c.dy) * W + (fx + c.dx)] & c.mask) !== 0) return false;
+      }
+      if (!allowAdj && !(allowSelfIdxSet && allowSelfIdxSet.has(sIdx))) {
+        const eids = orient.edgeIdsByPos[fy * orient.strideX + fx];
+        for (let i = 0; i < eids.length; i++) {
+          if (tilerEdgeOwner[eids[i]] === sIdx) return false;
+        }
+      }
+      return true;
+    }
+
+    function findNextTarget() {
+      let bestTarget = null;
+      let bestCount = Infinity;
+      for (let cx = 0; cx < W; cx++) {
+        for (let cy = 0; cy < H; cy++) {
+          const m = tilerOcc[cy * W + cx];
+          if (m === 0 || m === -1) continue;
+          let rem = (~m) >>> 0;
+          let unionCover = 0;
+          while (rem !== 0) {
+            const lsb = rem & -rem;
+            const bit = 31 - Math.clz32(lsb);
+            rem ^= lsb;
+            if ((unionCover >>> bit) & 1) continue;
+            const raw = activeCover[bit];
+            let cnt = 0;
+            for (let k = 0; k < raw.length; k++) {
+              const c = raw[k];
+              if (canPlace(c.orient, cx - c.anchorDx, cy - c.anchorDy)) {
+                cnt++;
+                unionCover |= c.anchorMask;
+                if (cnt >= bestCount) break;
+              }
+            }
+            if (cnt === 0) return -1;
+            if (cnt < bestCount) {
+              bestCount = cnt;
+              bestTarget = (cx << 12) | (cy << 6) | bit;
+              if (cnt === 1) return bestTarget;
+            }
+          }
+        }
+      }
+      if (bestTarget !== null) return bestTarget;
+
+      for (let cx = 0; cx < W; cx++) {
+        for (let cy = 0; cy < H; cy++) {
+          if (tilerOcc[cy * W + cx] === 0) return (cx << 12) | (cy << 6);
+        }
+      }
+      return -2;
+    }
+
+    let nodes = 0;
+    function dfs() {
+      if (++nodes > maxNodes) return false;
+      const target = findNextTarget();
+      if (target === -2) return true;
+      if (target === -1) return false;
+
+      const cx = target >> 12;
+      const cy = (target >> 6) & 63;
+      const bit = target & 63;
+      const rawCands = activeCover[bit];
+      const valid = [];
+      for (let i = 0; i < rawCands.length; i++) {
+        const cand = rawCands[i];
+        const fx = cx - cand.anchorDx;
+        const fy = cy - cand.anchorDy;
+        if (!canPlace(cand.orient, fx, fy)) continue;
+        const sIdx = cand.orient.shapeIdx;
+        const score =
+          tilerShapeCount[sIdx] * 1.4 +
+          tilerStatBias[sIdx] +
+          tilerBoardBias[sIdx] +
+          Math.random() * 0.45;
+        valid.push({ orient: cand.orient, fx, fy, score });
+      }
+      valid.sort((a, b) => a.score - b.score);
+
+      for (let i = 0; i < valid.length; i++) {
+        const { orient, fx, fy } = valid[i];
+        const sIdx = orient.shapeIdx;
+        const cells = orient.cells;
+        for (let j = 0; j < cells.length; j++) {
+          const c = cells[j];
+          tilerOcc[(fy + c.dy) * W + (fx + c.dx)] |= c.mask;
+        }
+        const eids = orient.edgeIdsByPos[fy * orient.strideX + fx];
+        const prevOwners = new Int16Array(eids.length);
+        for (let j = 0; j < eids.length; j++) {
+          const eid = eids[j];
+          prevOwners[j] = tilerEdgeOwner[eid];
+          if (prevOwners[j] === -1) tilerEdgeOwner[eid] = sIdx;
+        }
+        tilerShapeCount[sIdx]++;
+        placed.push({ orient, fx, fy });
+
+        if (dfs()) return true;
+
+        placed.pop();
+        tilerShapeCount[sIdx]--;
+        for (let j = 0; j < eids.length; j++) {
+          tilerEdgeOwner[eids[j]] = prevOwners[j];
+        }
+        for (let j = 0; j < cells.length; j++) {
+          const c = cells[j];
+          tilerOcc[(fy + c.dy) * W + (fx + c.dx)] ^= c.mask;
+        }
+      }
+      return false;
+    }
+
+    const ok = dfs();
+    let cost = 0;
+    if (ok) {
+      const avgBand = placed.length / Math.max(1, activePool.size);
+      for (const idx of activePool) {
+        const d = tilerShapeCount[idx] - avgBand;
+        cost += d * d;
+      }
+    }
+    return { ok, placed, cost };
+  }
+
+  function spawnBlockBandAt(gyTop) {
     const H = BAND_H;
     const W = GRID_COLS_U;
-    const occ = new Uint8Array(W * H);
-    const vis = new Uint8Array(W * H);
-    const stack = new Int32Array(W * H);
 
-    const unlockedIds = SHAPES.filter((s) => !s.bossOnly && s.unlockLevel <= level).map((s) => s.id);
-    const statIds =
-      bossShapeIds.length > 0 ? [...new Set([...unlockedIds, ...bossShapeIds])] : unlockedIds;
-    syncSpawnStats(statIds);
+    const unlockedIds = SHAPES.filter((s) => s.unlockLevel <= level).map((s) => s.id);
+    syncSpawnStats(unlockedIds);
 
     const boardCounts = {};
     for (const p of pieces) {
@@ -1373,337 +1485,80 @@
     let boardSum = 0;
     for (const id of unlockedIds) boardSum += boardCounts[id] || 0;
     const avgBoard = boardSum / unlockedIds.length;
+    tilerBoardBias.fill(0);
+    for (const id of unlockedIds) {
+      tilerBoardBias[SHAPE_INDEX.get(id)] = 0.25 * ((boardCounts[id] || 0) - avgBoard);
+    }
 
-    // Collect boundary edges & vertices from existing pieces adjacent to this band [0..W, 0..H]
-    const seamEdges = new Map();
-    const seamVerts = new Map();
+    // Collect boundary edges from existing pieces adjacent to this band [0..W, 0..H]
+    tilerSeamEdgeOwner.fill(-1);
     for (const p of pieces) {
+      const sIdx = SHAPE_INDEX.get(p.shapeId);
       const verts = p.verts;
       for (let i = 0; i < verts.length; i++) {
         const wx1 = p.gx + verts[i][0];
         const wy1 = p.gy + verts[i][1] - gyTop;
         const wx2 = p.gx + verts[(i + 1) % verts.length][0];
         const wy2 = p.gy + verts[(i + 1) % verts.length][1] - gyTop;
-        if (wy1 >= 0 && wy1 <= H && wx1 >= 0 && wx1 <= W) {
-          const pk = encodeBandPt(wx1, wy1);
-          if (!seamVerts.has(pk)) seamVerts.set(pk, []);
-          seamVerts.get(pk).push(p.shapeId);
-        }
-        if ((wy1 === 0 && wy2 === 0) || (wy1 === H && wy2 === H)) {
+        if (
+          ((wy1 === 0 && wy2 === 0) || (wy1 === H && wy2 === H)) &&
+          wx1 >= 0 && wx1 <= W && wx2 >= 0 && wx2 <= W
+        ) {
           const x1_2 = Math.round(wx1 * 2);
           const x2_2 = Math.round(wx2 * 2);
           const dx2 = x2_2 - x1_2;
           const g = Math.abs(dx2) || 1;
           const sx = dx2 / g;
           for (let k = 0; k < g; k++) {
-            seamEdges.set(
-              encodeBandEdge((x1_2 + sx * k) / 2, wy1, (x1_2 + sx * (k + 1)) / 2, wy2),
-              p.shapeId
-            );
+            const eid = getBandEdgeId((x1_2 + sx * k) / 2, wy1, (x1_2 + sx * (k + 1)) / 2, wy2);
+            tilerSeamEdgeOwner[eid] = sIdx;
           }
         }
       }
     }
 
-    const bandEdgeMap = new Map();
-    const bandVertMap = new Map();
-    const bandCounts = {};
+    const cap = getBandVarietyCap(level);
+    const activePool = selectBandPool(unlockedIds, cap, false);
+    const allowSelf = new Set([TRI_BIG_IDX, TRI_THIN_IDX]);
+    const baseCap = Math.max(3, Math.ceil(28 / Math.max(1, activePool.size)));
 
-    const isFree = (rx, ry, rw, rh) => {
-      if (rx < 0 || ry < 0 || rx + rw > W || ry + rh > H) return false;
-      for (let y = ry; y < ry + rh; y++) {
-        const row = y * W;
-        for (let x = rx; x < rx + rw; x++) {
-          if (occ[row + x]) return false;
+    const schedule = [
+      [baseCap, false, 200, 2],
+      [baseCap + 1, false, 300, 1],
+      [baseCap + 3, false, 450, 1],
+      [99, false, 700, 1],
+      [99, true, 2500, 1],
+    ];
+
+    let best = null;
+    for (const [bandCap, adj, budget, tries] of schedule) {
+      for (let t = 0; t < tries; t++) {
+        const res = trySolveBand(activePool, bandCap, adj, budget, allowSelf);
+        if (res.ok && (!best || res.cost < best.cost)) {
+          best = res;
         }
       }
-      return true;
-    };
-
-    const analyzeRemaining = (rx, ry, rw, rh) => {
-      vis.fill(0);
-      let odd = false;
-      let thinCells = 0;
-      const freeAt = (nx, ny) =>
-        nx >= 0 &&
-        ny >= 0 &&
-        nx < W &&
-        ny < H &&
-        !occ[ny * W + nx] &&
-        !(nx >= rx && nx < rx + rw && ny >= ry && ny < ry + rh);
-
-      for (let y = 0; y < H; y++) {
-        for (let x = 0; x < W; x++) {
-          if (!freeAt(x, y)) continue;
-          const in2x2 =
-            (freeAt(x - 1, y - 1) && freeAt(x, y - 1) && freeAt(x - 1, y)) ||
-            (freeAt(x + 1, y - 1) && freeAt(x, y - 1) && freeAt(x + 1, y)) ||
-            (freeAt(x - 1, y + 1) && freeAt(x, y + 1) && freeAt(x - 1, y)) ||
-            (freeAt(x + 1, y + 1) && freeAt(x, y + 1) && freeAt(x + 1, y));
-          if (!in2x2) thinCells++;
-
-          const startIdx = y * W + x;
-          if (vis[startIdx]) continue;
-          let cnt = 0;
-          let sp = 0;
-          stack[sp++] = startIdx;
-          vis[startIdx] = 1;
-          while (sp > 0) {
-            const ci = stack[--sp];
-            const cx = ci % W;
-            const cy = (ci / W) | 0;
-            cnt++;
-            if (cx + 1 < W && freeAt(cx + 1, cy) && !vis[ci + 1]) {
-              vis[ci + 1] = 1;
-              stack[sp++] = ci + 1;
-            }
-            if (cx - 1 >= 0 && freeAt(cx - 1, cy) && !vis[ci - 1]) {
-              vis[ci - 1] = 1;
-              stack[sp++] = ci - 1;
-            }
-            if (cy + 1 < H && freeAt(cx, cy + 1) && !vis[ci + W]) {
-              vis[ci + W] = 1;
-              stack[sp++] = ci + W;
-            }
-            if (cy - 1 >= 0 && freeAt(cx, cy - 1) && !vis[ci - W]) {
-              vis[ci - W] = 1;
-              stack[sp++] = ci - W;
-            }
-          }
-          if (cnt % 2 === 1) {
-            odd = true;
-            break;
-          }
-        }
-        if (odd) break;
-      }
-      return odd ? -1 : thinCells;
-    };
-
-    const effectiveCount = (id) =>
-      (spawnStats[id] || 0) + 0.35 * ((boardCounts[id] || 0) - avgBoard);
-
-    const getAvgEff = () => {
-      let sum = 0;
-      for (let i = 0; i < unlockedIds.length; i++) sum += effectiveCount(unlockedIds[i]);
-      return sum / unlockedIds.length;
-    };
-
-    const scorePlacement = (v, fx, fy, targetId, avgEff, thinCells) => {
-      let score = v.hasInternalSameAdj ? 3000 : 0;
-
-      for (let ii = 0; ii < v.items.length; ii++) {
-        const it = v.items[ii];
-        for (let ei = 0; ei < it.localEdges.length; ei++) {
-          const [x1, y1, x2, y2] = it.localEdges[ei];
-          const ek = encodeBandEdge(fx + x1, fy + y1, fx + x2, fy + y2);
-          const list = bandEdgeMap.get(ek);
-          if (list) {
-            for (let li = 0; li < list.length; li++) {
-              if (list[li] === it.shapeId) score += 5000;
-            }
-          }
-          if (seamEdges.get(ek) === it.shapeId) score += 5000;
-        }
-        for (let vi = 0; vi < it.verts.length; vi++) {
-          const pk = encodeBandPt(fx + it.verts[vi][0], fy + it.verts[vi][1]);
-          const vlist = bandVertMap.get(pk);
-          if (vlist) {
-            for (let li = 0; li < vlist.length; li++) {
-              if (vlist[li] === it.shapeId) score += 35;
-            }
-          }
-          const slist = seamVerts.get(pk);
-          if (slist) {
-            for (let li = 0; li < slist.length; li++) {
-              if (slist[li] === it.shapeId) score += 35;
-            }
-          }
-        }
-      }
-
-      for (let ci = 0; ci < v.counts.length; ci++) {
-        const [id, cnt] = v.counts[ci];
-        const cur = effectiveCount(id);
-        const inBand = bandCounts[id] || 0;
-        const weight = id === targetId ? 2.8 : 0.85;
-        for (let k = 0; k < cnt; k++) {
-          const excess = cur + k - avgEff;
-          score += excess * weight * 45;
-          if (excess > 0) score += excess * excess * 12;
-          score += (inBand + k) * 55;
-        }
-      }
-
-      const rectExcess = effectiveCount("rect_2x1") - avgEff;
-      if (thinCells > 0 && rectExcess > -1) {
-        score += thinCells * (45 + Math.max(0, rectExcess) * 15);
-      }
-
-      return score + Math.random() * 8;
-    };
-
-    const placeVariant = (v, fx, fy, pendingBossSet = null) => {
-      for (let y = fy; y < fy + v.h; y++) {
-        const row = y * W;
-        for (let x = fx; x < fx + v.w; x++) occ[row + x] = 1;
-      }
-      for (const it of v.items) {
-        const isBossPiece = Boolean(pendingBossSet && pendingBossSet.has(it.shapeId));
-        if (isBossPiece) pendingBossSet.delete(it.shapeId);
-        addPiece(fx, gyTop + fy, it.shapeId, it.verts, -1, isBossPiece);
-        spawnStats[it.shapeId] = (spawnStats[it.shapeId] || 0) + 1;
-        boardCounts[it.shapeId] = (boardCounts[it.shapeId] || 0) + 1;
-        bandCounts[it.shapeId] = (bandCounts[it.shapeId] || 0) + 1;
-
-        for (const [x1, y1, x2, y2] of it.localEdges) {
-          const ek = encodeBandEdge(fx + x1, fy + y1, fx + x2, fy + y2);
-          if (!bandEdgeMap.has(ek)) bandEdgeMap.set(ek, []);
-          bandEdgeMap.get(ek).push(it.shapeId);
-        }
-        for (const [vx, vy] of it.verts) {
-          const pk = encodeBandPt(fx + vx, fy + vy);
-          if (!bandVertMap.has(pk)) bandVertMap.set(pk, []);
-          bandVertMap.get(pk).push(it.shapeId);
-        }
-      }
-    };
-
-    // Phase 0: Place requested Boss Wave patterns directly into the band
-    if (bossShapeIds.length > 0) {
-      const pendingBoss = new Set(bossShapeIds);
-      for (const bossId of bossShapeIds) {
-        if (!pendingBoss.has(bossId)) continue;
-        const cands = VARIANTS_BY_SHAPE.get(bossId) || [];
-        const avgEff = getAvgEff();
-        let best = null;
-        let bestScore = Infinity;
-
-        for (let vi = 0; vi < cands.length; vi++) {
-          const v = cands[vi];
-          if (v.w * v.h < 2) continue;
-          for (let fy = 0; fy <= H - v.h; fy++) {
-            for (let fx = 0; fx <= W - v.w; fx++) {
-              if (!isFree(fx, fy, v.w, v.h)) continue;
-              const thinCells = analyzeRemaining(fx, fy, v.w, v.h);
-              if (thinCells < 0) continue;
-              // Bias slightly toward lower rows (larger fy) so boss pieces enter the map sooner
-              const sc = scorePlacement(v, fx, fy, bossId, avgEff, thinCells) - fy * 18;
-              if (sc < bestScore) {
-                bestScore = sc;
-                best = { v, fx, fy };
-              }
-            }
-          }
-        }
-
-        if (best) {
-          placeVariant(best.v, best.fx, best.fy, pendingBoss);
-        }
-      }
+      if (best) break;
+    }
+    if (!best) {
+      const safePool = selectBandPool(unlockedIds, cap, true);
+      safePool.add(SM_SQUARE_IDX);
+      safePool.add(SM_TRI_IDX);
+      best = trySolveBand(safePool, 99, true, 10000, allowSelf);
     }
 
-    // Phase 1: Target-first balanced placement across 2x2, 3x2, and 4x2 pockets
-    for (let step = 0; step < 12; step++) {
-      const avgEff = getAvgEff();
-      const remCache = new Map();
-      const getRem = (fx, fy, w, h) => {
-        const key = (w << 12) | (h << 8) | (fy << 4) | fx;
-        const cached = remCache.get(key);
-        if (cached !== undefined) return cached;
-        let res = -1;
-        if (isFree(fx, fy, w, h)) res = analyzeRemaining(fx, fy, w, h);
-        remCache.set(key, res);
-        return res;
-      };
-
-      const ranked = unlockedIds
-        .map((id) => ({
-          id,
-          rank: effectiveCount(id) + (bandCounts[id] || 0) * 0.75 + Math.random() * 0.25,
-        }))
-        .sort((a, b) => a.rank - b.rank);
-
-      let placedOne = false;
-      for (let ri = 0; ri < ranked.length; ri++) {
-        const targetId = ranked[ri].id;
-        const cands = VARIANTS_BY_SHAPE.get(targetId) || [];
-        let best = null;
-        let bestScore = Infinity;
-
-        for (let vi = 0; vi < cands.length; vi++) {
-          const v = cands[vi];
-          if (v.minLevel > level || v.w * v.h < 4) continue;
-          for (let fy = 0; fy <= H - v.h; fy++) {
-            for (let fx = 0; fx <= W - v.w; fx++) {
-              const thinCells = getRem(fx, fy, v.w, v.h);
-              if (thinCells < 0) continue;
-              const sc = scorePlacement(v, fx, fy, targetId, avgEff, thinCells);
-              if (sc < bestScore) {
-                bestScore = sc;
-                best = { v, fx, fy };
-              }
-            }
-          }
-        }
-
-        if (best) {
-          placeVariant(best.v, best.fx, best.fy);
-          placedOne = true;
-          break;
-        }
+    if (best && best.ok) {
+      for (const p of best.placed) {
+        addPiece(p.fx, gyTop + p.fy, p.orient.shapeId, p.orient.verts, 0);
+        spawnStats[p.orient.shapeId] = (spawnStats[p.orient.shapeId] || 0) + 1;
       }
-      if (!placedOne) break;
-    }
-
-    // Phase 2: Fill remaining cells cleanly with 2x2 / 2x1 / 1x2 pockets
-    while (true) {
-      let fx = -1;
-      let fy = -1;
-      for (let y = 0; y < H && fy === -1; y++) {
-        for (let x = 0; x < W; x++) {
-          if (!occ[y * W + x]) {
-            fx = x;
-            fy = y;
-            break;
-          }
-        }
-      }
-      if (fy === -1) break;
-
-      const avgEff = getAvgEff();
-      let best = null;
-      let bestScore = Infinity;
-      for (const sk of ["2x2", "2x1", "1x2"]) {
-        const list = VARIANTS_BY_SIZE.get(sk) || [];
-        if (list.length === 0) continue;
-        const sample = list[0];
-        if (!isFree(fx, fy, sample.w, sample.h)) continue;
-        const thinCells = analyzeRemaining(fx, fy, sample.w, sample.h);
-        if (thinCells < 0) continue;
-        for (let vi = 0; vi < list.length; vi++) {
-          const v = list[vi];
-          if (v.minLevel > level) continue;
-          const sc = scorePlacement(v, fx, fy, null, avgEff, thinCells);
-          if (sc < bestScore) {
-            bestScore = sc;
-            best = v;
-          }
-        }
-      }
-      if (!best) best = VARIANTS_BY_SIZE.get("1x1")[0];
-      placeVariant(best, fx, fy);
     }
   }
 
   function ensureStagedFeed() {
-    let minGy = 999;
-    for (const p of pieces) {
-      if (p.gy < minGy) minGy = p.gy;
-    }
-    if (pieces.length === 0 || minGy > -2) {
-      const targetTop = pieces.length === 0 ? -4 : minGy - 4;
-      spawnBlockBandAt(targetTop);
+    while (nextFeedGyTop <= GRID_ROWS_U + 2) {
+      spawnBlockBandAt(nextFeedGyTop);
+      nextFeedGyTop += BAND_H;
     }
   }
 
@@ -1720,21 +1575,24 @@
   }
 
   // =========================================================================
-  // 9. Turn-Based Step-Down Logic
+  // 9. Turn-Based Step-Up Logic (Bottom-Supported Stack)
   // =========================================================================
-  function stepBoardDownOneUnit() {
+  function stepBoardUpOneUnit() {
     ensureStagedFeed();
 
     let overflowed = false;
     for (const p of pieces) {
+      p.prevGx = p.gx;
       p.prevGy = p.gy;
-      p.gy += 1;
-      if (isPieceActive(p) && getPieceMaxGy(p) > GRID_ROWS_U) {
+      p.gy -= 1;
+      if (isPieceActive(p) && getPieceMinGy(p) < 0) {
         overflowed = true;
       }
     }
+    nextFeedGyTop -= 1;
 
     stepAnimProgress = 0;
+    stepAnimDuration = 0.18;
     sound.playStep();
 
     if (overflowed) {
@@ -1742,18 +1600,25 @@
       return;
     }
 
-    const droppedOnEntry = detachDisconnectedPieces();
-    if (droppedOnEntry.length > 0) {
-      spawnDropEntities(droppedOnEntry);
+    ensureStagedFeed();
+
+    // Prevent soft-lock if all active pieces were cleared on step-up
+    let guard = 0;
+    while (!pieces.some(isPieceActive) && guard++ < BAND_H) {
+      for (const p of pieces) {
+        p.gy -= 1;
+        p.prevGy = p.gy;
+      }
+      nextFeedGyTop -= 1;
+      ensureStagedFeed();
     }
 
-    ensureStagedFeed();
     updateDangerState();
   }
 
   function updateDangerState() {
     const inDanger = pieces.some(
-      (p) => isPieceActive(p) && getPieceMaxGy(p) >= GRID_ROWS_U - 2
+      (p) => isPieceActive(p) && getPieceMinGy(p) <= 2
     );
     dangerBannerEl.classList.toggle("active", inDanger && gameState === "playing");
   }
@@ -1761,8 +1626,9 @@
   function startNewGame() {
     pieces = [];
     spawnStats = {};
-    lastBossLevel = 0;
     fallingDrops = [];
+    pendingShatters = [];
+    pendingStepTimer = 0;
     particles = [];
     centerLabel = null;
     shockwaves = [];
@@ -1773,15 +1639,21 @@
     combo = 0;
     maxCombo = 1;
     stepAnimProgress = 1;
+    stepAnimDuration = 0.18;
 
     resetPadStroke();
     gameState = "playing";
 
     gameOverOverlayEl.classList.remove("active");
 
-    spawnBlockBandAt(0);
-    spawnBlockBandAt(-4);
-    for (const p of pieces) p.prevGy = p.gy;
+    spawnBlockBandAt(10);
+    spawnBlockBandAt(6);
+    spawnBlockBandAt(14);
+    nextFeedGyTop = 18;
+    for (const p of pieces) {
+      p.prevGx = p.gx;
+      p.prevGy = p.gy;
+    }
 
     syncHud();
     updateDangerState();
@@ -1808,7 +1680,7 @@
   }
 
   // =========================================================================
-  // 10. Shattering, Boss Pattern Hits, Orphan Drops & Scoring
+  // 10. Shattering, Orphan Drops & Scoring
   // =========================================================================
   function spawnBreakEffects(cx, cy, paper = null, shardCount = 14) {
     const theme = getTheme();
@@ -1861,7 +1733,6 @@
         rot: 0,
         vRot: (Math.random() - 0.5) * 4,
         shapeId: d.shapeId,
-        isBoss: Boolean(d.isBoss),
         worldVerts,
       });
     }
@@ -1874,7 +1745,29 @@
     setTimeout(() => padCanvas.classList.remove("miss"), 240);
   }
 
+  function flushPendingActions() {
+    if (pendingShatters.length > 0) {
+      let playedSound = false;
+      const count = pendingShatters.length;
+      for (const sh of pendingShatters) {
+        const shape = SHAPE_BY_ID.get(sh.piece.shapeId);
+        const center = getPieceCenter(sh.piece, sh.toGy, sh.toGx);
+        spawnBreakEffects(center.x, center.y, shape ? shape.paper : null);
+        if (!playedSound) {
+          sound.playDropCascade(count);
+          playedSound = true;
+        }
+      }
+      pendingShatters = [];
+    }
+    if (pendingStepTimer > 0) {
+      pendingStepTimer = 0;
+      stepBoardUpOneUnit();
+    }
+  }
+
   function handleSubmittedPattern(shape) {
+    flushPendingActions();
     if (gameState !== "playing") return;
 
     if (!shape) {
@@ -1891,7 +1784,7 @@
       combo = 0;
       triggerPadMiss();
       sound.playMiss();
-      stepBoardDownOneUnit();
+      stepBoardUpOneUnit();
       syncHud();
       return;
     }
@@ -1901,13 +1794,9 @@
     const comboMult = 1 + (combo - 1) * 0.25;
 
     let totalEarned = 0;
-    let bossHit = false;
-    let bossCleared = false;
 
     // Board Pieces
     let brokenCount = 0;
-    let bossBrokenCount = 0;
-    let damagedOnly = 0;
     const survivors = [];
     const brokenCenters = [];
 
@@ -1917,62 +1806,42 @@
         continue;
       }
 
-      p.hp -= 1;
-      const center = getPieceCenter(p);
-      if (p.hp <= 0) {
-        brokenCount += 1;
-        if (p.isBoss) bossBrokenCount += 1;
-        brokenCenters.push(center);
-      } else {
-        damagedOnly += 1;
-        p.hitFlash = 1;
-        survivors.push(p);
-      }
+      brokenCount += 1;
+      brokenCenters.push(getPieceCenter(p));
     }
 
     pieces = survivors;
 
-    const detached = brokenCount > 0 ? detachDisconnectedPieces() : [];
-    const dropCount = detached.length;
-    const bossDroppedCount = detached.filter((d) => d.isBoss).length;
-    const bossHitCount = bossBrokenCount + bossDroppedCount;
-    if (dropCount > 0) {
-      spawnDropEntities(detached);
+    const collapseRes = brokenCount > 0 ? resolveGravityCollapse() : { landedCount: 0, shatters: [] };
+    const collapseCount = collapseRes.shatters.length;
+
+    if (collapseCount > 0) {
+      for (const sh of collapseRes.shatters) {
+        pendingShatters.push({
+          piece: sh.piece,
+          fromGx: sh.fromGx,
+          fromGy: sh.fromGy,
+          toGx: sh.toGx,
+          toGy: sh.toGy,
+          age: 0,
+          delay: 0.14,
+          tiltDir: sh.toGx !== sh.fromGx ? Math.sign(sh.toGx - sh.fromGx) : (Math.random() < 0.5 ? -1 : 1),
+          soundCount: collapseCount,
+        });
+      }
     }
 
     if (brokenCount > 0) {
       const breakScore = Math.round(90 * brokenCount * Math.min(brokenCount, 5) * comboMult);
-      const dropScore = dropCount > 0 ? Math.round(160 * dropCount * comboMult) : 0;
-      totalEarned += breakScore + dropScore;
-      clearedCount += brokenCount + dropCount;
+      const collapseScore = collapseCount > 0 ? Math.round(160 * collapseCount * comboMult) : 0;
+      totalEarned += breakScore + collapseScore;
+      clearedCount += brokenCount + collapseCount;
 
       brokenCenters.forEach((pt) => {
         spawnBreakEffects(pt.x, pt.y, shape.paper);
       });
 
-      if (bossHitCount === 0) {
-        sound.playBreak(brokenCount, combo);
-      }
-
-      if (dropCount > 0) {
-        sound.playDropCascade(dropCount);
-      }
-    } else if (damagedOnly > 0) {
-      sound.playArmorHit();
-      totalEarned += 30 * damagedOnly;
-    }
-
-    if (bossHitCount > 0) {
-      const remainingBoss = pieces.some((p) => p.isBoss);
-      if (!remainingBoss) {
-        bossCleared = true;
-        totalEarned += Math.round(1500 * comboMult);
-        spawnBreakEffects(BOARD_W / 2, BOARD_H * 0.35, shape.paper, 28);
-      } else {
-        bossHit = true;
-        totalEarned += Math.round(350 * bossHitCount * comboMult);
-        sound.playBossHit();
-      }
+      sound.playBreak(brokenCount, combo);
     }
 
     // All Clear check
@@ -1981,73 +1850,58 @@
     if (activeRemaining === 0) {
       didAllClear = true;
       totalEarned += 500;
-      const carryBossIds = pieces
-        .filter((p) => !isPieceActive(p) && p.isBoss)
-        .map((p) => p.shapeId);
       pieces = [];
-      spawnBlockBandAt(0, carryBossIds);
-      spawnBlockBandAt(-BAND_H);
-      for (const p of pieces) p.prevGy = p.gy;
+      spawnBlockBandAt(10);
+      spawnBlockBandAt(6);
+      spawnBlockBandAt(14);
+      nextFeedGyTop = 18;
+      for (const p of pieces) {
+      p.prevGx = p.gx;
+      p.prevGy = p.gy;
+    }
     }
 
     score += totalEarned;
 
     // Level progression across all 7 tiers
     let newLevel = 1;
-    if (clearedCount >= 66) {
-      newLevel = 7 + Math.floor((clearedCount - 66) / 14);
-    } else if (clearedCount >= 52) {
+    if (clearedCount >= 225) {
+      newLevel = 7 + Math.floor((clearedCount - 225) / 30);
+    } else if (clearedCount >= 165) {
       newLevel = 6;
-    } else if (clearedCount >= 38) {
+    } else if (clearedCount >= 115) {
       newLevel = 5;
-    } else if (clearedCount >= 26) {
+    } else if (clearedCount >= 75) {
       newLevel = 4;
-    } else if (clearedCount >= 16) {
+    } else if (clearedCount >= 42) {
       newLevel = 3;
-    } else if (clearedCount >= 7) {
+    } else if (clearedCount >= 18) {
       newLevel = 2;
     }
 
     let leveledUp = false;
-    let spawnedBoss = false;
     if (newLevel > level) {
       level = newLevel;
       leveledUp = true;
       sound.playLevelUp();
-
-      const bossMilestone = level % 2 === 1 ? level : level - 1;
-      if (bossMilestone >= 3 && bossMilestone > lastBossLevel) {
-        spawnBossWave(didAllClear);
-        spawnedBoss = true;
-      }
-    } else if (bossCleared) {
-      sound.playLevelUp();
     }
 
-    // Brief frame stop on shatter / boss burst
-    if (bossCleared || didAllClear) {
+    // Brief frame stop on shatter / all clear
+    if (didAllClear) {
       triggerHitStop(0.075);
-    } else if (brokenCount > 0 || bossHit) {
+    } else if (brokenCount > 0) {
       triggerHitStop(Math.min(0.07, 0.045 + brokenCount * 0.006));
     }
 
     // Unified single center effect label
-    if (spawnedBoss) {
-      showCenterLabel(`LV ${level} · BOSS WAVE`, "accent", 1.25);
-    } else if (bossCleared) {
-      showCenterLabel(`BOSS CLEAR +${totalEarned}`, "amber", 1.2);
-    } else if (didAllClear) {
+    if (didAllClear) {
       showCenterLabel(`ALL CLEAR +${totalEarned}`, "amber", 1.2);
     } else if (leveledUp) {
       showCenterLabel(`LEVEL ${level}`, "accent", 1.15);
-    } else if (bossHit) {
-      showCenterLabel(`BOSS +${totalEarned}`, "accent", 1.05);
-    } else if (dropCount > 0) {
-      showCenterLabel(`DROP ×${dropCount} +${totalEarned}`, "accent", 1.1);
+    } else if (collapseCount > 0) {
+      showCenterLabel(`COLLAPSE ×${collapseCount} +${totalEarned}`, "accent", 1.1);
     } else if (brokenCount > 0) {
       showCenterLabel(`+${totalEarned}`, "ink", 0.95);
-    } else if (damagedOnly > 0) {
-      showCenterLabel("CRACK", "accent", 0.85);
     }
 
     if (score > bestScore) {
@@ -2056,7 +1910,13 @@
     }
 
     if (!didAllClear) {
-      stepBoardDownOneUnit();
+      if (collapseCount > 0 || collapseRes.landedCount > 0) {
+        stepAnimProgress = 0;
+        stepAnimDuration = 0.14;
+        pendingStepTimer = 0.16;
+      } else {
+        stepBoardUpOneUnit();
+      }
     } else {
       updateDangerState();
     }
@@ -2145,347 +2005,12 @@
     return tryAddSegment(targetIdx);
   }
 
-  function padToGrid(pos) {
-    return [
-      (pos.x - PAD_PADDING) / PAD_SPACING,
-      (pos.y - PAD_PADDING) / PAD_SPACING,
-    ];
-  }
-
-  function gridToPad(gx, gy) {
-    return {
-      x: PAD_PADDING + gx * PAD_SPACING,
-      y: PAD_PADDING + gy * PAD_SPACING,
-    };
-  }
-
-  function rdpSimplify(pts, eps) {
-    if (pts.length <= 2) return pts;
-    const a = pts[0];
-    const b = pts[pts.length - 1];
-    const dx = b[0] - a[0];
-    const dy = b[1] - a[1];
-    const len = Math.hypot(dx, dy);
-    let maxD = -1;
-    let idx = 0;
-    for (let i = 1; i < pts.length - 1; i++) {
-      const p = pts[i];
-      const d =
-        len < 1e-6
-          ? Math.hypot(p[0] - a[0], p[1] - a[1])
-          : Math.abs((p[0] - a[0]) * dy - (p[1] - a[1]) * dx) / len;
-      if (d > maxD) {
-        maxD = d;
-        idx = i;
-      }
-    }
-    if (maxD > eps) {
-      const left = rdpSimplify(pts.slice(0, idx + 1), eps);
-      const right = rdpSimplify(pts.slice(idx), eps);
-      return [...left.slice(0, -1), ...right];
-    }
-    return [a, b];
-  }
-
-  function segIntersection(a, b, c, d) {
-    const r = [b[0] - a[0], b[1] - a[1]];
-    const s = [d[0] - c[0], d[1] - c[1]];
-    const denom = r[0] * s[1] - r[1] * s[0];
-    if (Math.abs(denom) < 1e-8) return null;
-    const qp = [c[0] - a[0], c[1] - a[1]];
-    const t = (qp[0] * s[1] - qp[1] * s[0]) / denom;
-    const u = (qp[0] * r[1] - qp[1] * r[0]) / denom;
-    if (t < -1e-6 || t > 1 + 1e-6 || u < -1e-6 || u > 1 + 1e-6) return null;
-    return { t: Math.max(0, Math.min(1, t)), u: Math.max(0, Math.min(1, u)) };
-  }
-
-  function extendSegmentEnd(a, b, dist) {
-    const dx = b[0] - a[0];
-    const dy = b[1] - a[1];
-    const len = Math.hypot(dx, dy);
-    if (len < 1e-6) return b;
-    return [b[0] + (dx / len) * dist, b[1] + (dy / len) * dist];
-  }
-
-  function extractArrangement(rawSegments) {
-    if (rawSegments.length < 3) return { faces: [], outer: null };
-    const splits = rawSegments.map(() => [0, 1]);
-    for (let i = 0; i < rawSegments.length; i++) {
-      for (let j = i + 1; j < rawSegments.length; j++) {
-        const hit = segIntersection(
-          rawSegments[i][0],
-          rawSegments[i][1],
-          rawSegments[j][0],
-          rawSegments[j][1]
-        );
-        if (hit) {
-          splits[i].push(hit.t);
-          splits[j].push(hit.u);
-        }
-      }
-    }
-
-    const verts = [];
-    const addVert = (pt) => {
-      for (let i = 0; i < verts.length; i++) {
-        if (Math.hypot(verts[i][0] - pt[0], verts[i][1] - pt[1]) < 0.08) return i;
-      }
-      verts.push([pt[0], pt[1]]);
-      return verts.length - 1;
-    };
-
-    const edgeSet = new Set();
-    const edges = [];
-    for (let i = 0; i < rawSegments.length; i++) {
-      const ts = [...splits[i]].sort((a, b) => a - b);
-      const [a, b] = rawSegments[i];
-      for (let k = 0; k < ts.length - 1; k++) {
-        if (ts[k + 1] - ts[k] < 1e-4) continue;
-        const u = addVert([
-          a[0] + ts[k] * (b[0] - a[0]),
-          a[1] + ts[k] * (b[1] - a[1]),
-        ]);
-        const v = addVert([
-          a[0] + ts[k + 1] * (b[0] - a[0]),
-          a[1] + ts[k + 1] * (b[1] - a[1]),
-        ]);
-        if (u === v) continue;
-        const key = u < v ? `${u}-${v}` : `${v}-${u}`;
-        if (!edgeSet.has(key)) {
-          edgeSet.add(key);
-          edges.push([u, v]);
-        }
-      }
-    }
-
-    // Iteratively prune degree-1 dangling tails (e.g. overshoot or crossing tails)
-    const adj = verts.map(() => new Set());
-    for (const [u, v] of edges) {
-      adj[u].add(v);
-      adj[v].add(u);
-    }
-    const q = [];
-    for (let i = 0; i < verts.length; i++) {
-      if (adj[i].size === 1) q.push(i);
-    }
-    while (q.length > 0) {
-      const u = q.pop();
-      for (const v of adj[u]) {
-        adj[v].delete(u);
-        if (adj[v].size === 1) q.push(v);
-      }
-      adj[u].clear();
-    }
-
-    const dirAdj = verts.map((_, u) =>
-      [...adj[u]].sort(
-        (a, b) =>
-          Math.atan2(verts[a][1] - verts[u][1], verts[a][0] - verts[u][0]) -
-          Math.atan2(verts[b][1] - verts[u][1], verts[b][0] - verts[u][0])
-      )
-    );
-
-    const usedDir = new Set();
-    const faces = [];
-    let outer = null;
-    for (let u = 0; u < verts.length; u++) {
-      for (const v of dirAdj[u]) {
-        if (usedDir.has(`${u}->${v}`)) continue;
-        const cycle = [];
-        let curU = u;
-        let curV = v;
-        let safe = 0;
-        while (safe++ < 50) {
-          const k = `${curU}->${curV}`;
-          if (usedDir.has(k)) break;
-          usedDir.add(k);
-          cycle.push(curU);
-          const list = dirAdj[curV];
-          if (list.length === 0) break;
-          const backIdx = list.indexOf(curU);
-          const nextV = list[(backIdx - 1 + list.length) % list.length];
-          curU = curV;
-          curV = nextV;
-          if (curU === u && curV === v) break;
-        }
-        if (cycle.length >= 3 && curU === u && curV === v) {
-          let area2 = 0;
-          for (let i = 0; i < cycle.length; i++) {
-            const p1 = verts[cycle[i]];
-            const p2 = verts[cycle[(i + 1) % cycle.length]];
-            area2 += p1[0] * p2[1] - p2[0] * p1[1];
-          }
-          const pts = cycle.map((idx) => verts[idx]);
-          if (area2 > 1e-4) faces.push(pts);
-          else if (area2 < -1e-4) outer = [...pts].reverse();
-        }
-      }
-    }
-    return { faces, outer };
-  }
-
-  function trySnapMatch(poly) {
-    if (!poly) return null;
-    const snapped2x = [];
-    for (const [x, y] of poly) {
-      const rx = Math.round(x * 2);
-      const ry = Math.round(y * 2);
-      if (rx < 0 || rx > 4 || ry < 0 || ry > 4 || Math.hypot(x - rx / 2, y - ry / 2) > 0.24) {
-        return null;
-      }
-      if (
-        snapped2x.length === 0 ||
-        snapped2x[snapped2x.length - 1][0] !== rx ||
-        snapped2x[snapped2x.length - 1][1] !== ry
-      ) {
-        snapped2x.push([rx, ry]);
-      }
-    }
-    if (
-      snapped2x.length >= 3 &&
-      snapped2x[0][0] === snapped2x[snapped2x.length - 1][0] &&
-      snapped2x[0][1] === snapped2x[snapped2x.length - 1][1]
-    ) {
-      snapped2x.pop();
-    }
-    if (snapped2x.length < 3) return null;
-    const shape = SHAPE_BY_POLY_SIG.get(polySubEdges2x(snapped2x)) || null;
-    if (!shape) return null;
-    return { shape, poly: snapped2x.map(([rx, ry]) => [rx / 2, ry / 2]) };
-  }
-
-  function matchArrangement(segs) {
-    const { faces, outer } = extractArrangement(segs);
-    const matches = faces.map(trySnapMatch).filter(Boolean);
-    if (matches.length === 1 && faces.length === 1) return matches[0];
-    if (
-      matches.length === faces.length &&
-      matches.length > 0 &&
-      new Set(matches.map((m) => m.shape.id)).size === 1
-    ) {
-      return matches[0];
-    }
-    return trySnapMatch(outer);
-  }
-
-  function matchRawPoints(pts) {
-    if (pts.length < 3) return null;
-    const simp = rdpSimplify(pts, 0.20);
-    if (simp.length < 3) return null;
-    const snapped = simp.map(([x, y]) => {
-      const rx = Math.round(x * 2);
-      const ry = Math.round(y * 2);
-      if (rx >= 0 && rx <= 4 && ry >= 0 && ry <= 4 && Math.hypot(x - rx / 2, y - ry / 2) <= 0.24) {
-        return [rx / 2, ry / 2];
-      }
-      return [x, y];
-    });
-    const dedup = [];
-    for (const p of snapped) {
-      if (
-        dedup.length === 0 ||
-        Math.hypot(p[0] - dedup[dedup.length - 1][0], p[1] - dedup[dedup.length - 1][1]) > 0.05
-      ) {
-        dedup.push(p);
-      }
-    }
-    if (dedup.length < 3) return null;
-    const segs = [];
-    for (let i = 0; i < dedup.length - 1; i++) {
-      let endPt = dedup[i + 1];
-      if (i === dedup.length - 2) {
-        if (Math.hypot(endPt[0] - dedup[0][0], endPt[1] - dedup[0][1]) <= 0.24) {
-          endPt = dedup[0];
-        } else {
-          endPt = extendSegmentEnd(dedup[i], endPt, 0.22);
-        }
-      }
-      segs.push([dedup[i], endPt]);
-    }
-    return matchArrangement(segs);
-  }
-
-  function getStrokeLength(pts) {
-    let len = 0;
-    for (let i = 1; i < pts.length; i++) {
-      len += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
-    }
-    return len;
-  }
-
-  function pointToSegDist(px, py, ax, ay, bx, by) {
-    const dx = bx - ax;
-    const dy = by - ay;
-    const lenSq = dx * dx + dy * dy;
-    if (lenSq < 1e-8) return Math.hypot(px - ax, py - ay);
-    const t = Math.max(0, Math.min(1, ((px - ax) * dx + (py - ay) * dy) / lenSq));
-    return Math.hypot(px - (ax + t * dx), py - (ay + t * dy));
-  }
-
-  function hasDeepOffPathBend(segs, pts) {
-    if (segs.length === 0 || pts.length < 3) return false;
-    for (const [px, py] of pts) {
-      let minD = Infinity;
-      for (const [a, b] of segs) {
-        const d = pointToSegDist(px, py, a[0], a[1], b[0], b[1]);
-        if (d < minD) minD = d;
-      }
-      if (minD > 0.28) return true;
-    }
-    return false;
-  }
-
   function evaluateLiveMatch() {
-    liveMatchedShape = null;
-    liveMatchedPoly = null;
-
-    if (activePath.length >= 2) {
-      const activeSegs = [];
-      for (let i = 0; i < activePath.length - 1; i++) {
-        activeSegs.push([ptOf(activePath[i]), ptOf(activePath[i + 1])]);
-      }
-
+    if (activePath.length < 2) {
+      liveMatchedShape = null;
+    } else {
       const sig = buildEdgeSet(activePath);
-      const exact = SHAPE_BY_SIG.get(sig) || null;
-      if (exact) {
-        liveMatchedShape = exact;
-      } else {
-        const segs = [...activeSegs];
-        if (pointerPos) {
-          const lastPt = ptOf(activePath[activePath.length - 1]);
-          const startPt = ptOf(activePath[0]);
-          const pEnd = padToGrid(pointerPos);
-          const distFromLast = Math.hypot(pEnd[0] - lastPt[0], pEnd[1] - lastPt[1]);
-          if (distFromLast > 0.14) {
-            if (distFromLast > 0.25 && Math.hypot(pEnd[0] - startPt[0], pEnd[1] - startPt[1]) <= 0.32) {
-              segs.push([lastPt, startPt]);
-            } else {
-              segs.push([lastPt, extendSegmentEnd(lastPt, pEnd, 0.28)]);
-            }
-          }
-        }
-        const hit = matchArrangement(segs);
-        if (hit) {
-          liveMatchedShape = hit.shape;
-          liveMatchedPoly = hit.poly;
-        }
-      }
-
-      if (liveMatchedShape && !liveMatchedShape.bossOnly && hasDeepOffPathBend(activeSegs, rawPoints)) {
-        const rawHit = rawPoints.length >= 3 ? matchRawPoints(rawPoints) : null;
-        if (rawHit && rawHit.shape.bossOnly) {
-          liveMatchedShape = rawHit.shape;
-          liveMatchedPoly = rawHit.poly;
-        }
-      }
-    }
-
-    if (!liveMatchedShape && rawPoints.length >= 3) {
-      const hit = matchRawPoints(rawPoints);
-      if (hit) {
-        liveMatchedShape = hit.shape;
-        liveMatchedPoly = hit.poly;
-      }
+      liveMatchedShape = SHAPE_BY_SIG.get(sig) || null;
     }
 
     padCanvas.classList.toggle("matched", Boolean(liveMatchedShape));
@@ -2495,10 +2020,8 @@
     isDrawing = false;
     activePath = [];
     usedEdges = new Set();
-    rawPoints = [];
     pointerPos = null;
     liveMatchedShape = null;
-    liveMatchedPoly = null;
     evaluateLiveMatch();
   }
 
@@ -2510,7 +2033,6 @@
     activePath = [];
     usedEdges = new Set();
     pointerPos = pos;
-    rawPoints = [padToGrid(pos)];
 
     const hits = collectNodesAlongSegment(pos.x, pos.y, pos.x, pos.y, NODE_HIT_RADIUS);
     if (hits.length > 0) {
@@ -2525,18 +2047,13 @@
     const pos = getPadCoords(e);
     pointerPos = pos;
 
-    const gPos = padToGrid(pos);
-    const lastRaw = rawPoints[rawPoints.length - 1];
-    if (!lastRaw || Math.hypot(gPos[0] - lastRaw[0], gPos[1] - lastRaw[1]) >= 0.04) {
-      rawPoints.push(gPos);
-    }
-
+    let changed = false;
     if (activePath.length === 0) {
       const startHits = prevPos
         ? collectNodesAlongSegment(prevPos.x, prevPos.y, pos.x, pos.y, NODE_HIT_RADIUS)
         : collectNodesAlongSegment(pos.x, pos.y, pos.x, pos.y, NODE_HIT_RADIUS);
       if (startHits.length > 0) {
-        appendNodeToPath(startHits[0].index);
+        changed = appendNodeToPath(startHits[0].index);
       }
     }
 
@@ -2570,23 +2087,18 @@
       if (!appendNodeToPath(next.index)) {
         break;
       }
+      changed = true;
     }
 
-    evaluateLiveMatch();
+    if (changed) {
+      evaluateLiveMatch();
+    }
   });
 
   function finishStroke() {
     if (!isDrawing) return;
-    if (pointerPos) {
-      const gPos = padToGrid(pointerPos);
-      const lastRaw = rawPoints[rawPoints.length - 1];
-      if (!lastRaw || Math.hypot(gPos[0] - lastRaw[0], gPos[1] - lastRaw[1]) >= 0.01) {
-        rawPoints.push(gPos);
-      }
-    }
-    evaluateLiveMatch();
     const matched = liveMatchedShape;
-    const hadStroke = activePath.length >= 2 || getStrokeLength(rawPoints) >= 0.35;
+    const hadStroke = activePath.length >= 2;
     resetPadStroke();
 
     if (gameState === "playing" && hadStroke) {
@@ -2628,11 +2140,8 @@
     const paper = shape.paper;
     const {
       isTargeted = false,
-      hp = 1,
-      hitFlash = 0,
       alpha = 1,
       staged = false,
-      isBoss = false,
     } = options;
 
     ctx.save();
@@ -2657,15 +2166,11 @@
 
     // 2) Colored paper body
     tracePolyPath(ctx, vertsPx);
-    if (hitFlash > 0) {
-      ctx.fillStyle = theme.hitFlashFill;
-    } else {
-      ctx.fillStyle = paper ? paper.fill : theme.shapeFill;
-    }
+    ctx.fillStyle = paper ? paper.fill : theme.shapeFill;
     ctx.fill();
 
     // 3) Subtle tactile paper grain clipped inside the cutout
-    if (piecePaperPattern && hitFlash === 0) {
+    if (piecePaperPattern) {
       ctx.save();
       ctx.globalAlpha = (staged ? 0.42 : alpha) * 0.6;
       ctx.fillStyle = piecePaperPattern;
@@ -2674,76 +2179,27 @@
     }
 
     // Subtle bright paper sheen when matched on the pad
-    if (isTargeted && hitFlash === 0) {
+    if (isTargeted) {
       ctx.fillStyle = theme.targetWash;
       ctx.fill();
     }
 
-    // 3b) Inner golden frame clipped inside Boss cutouts
-    if (isBoss) {
-      ctx.save();
-      tracePolyPath(ctx, vertsPx);
-      ctx.clip();
-      ctx.lineWidth = 7.5;
-      ctx.lineJoin = "round";
-      ctx.strokeStyle = theme.amber;
-      ctx.stroke();
-      ctx.restore();
-      tracePolyPath(ctx, vertsPx);
-    }
-
     // 4) Crisp cut-paper edge stroke
-    ctx.lineWidth = isTargeted ? 2.75 : (isBoss ? 2.1 : 1.65);
+    ctx.lineWidth = isTargeted ? 2.75 : 1.65;
     ctx.strokeStyle = isTargeted ? theme.targetBorder : (paper ? paper.stroke : theme.shapeStroke);
     ctx.lineJoin = "round";
     ctx.stroke();
 
-    // 5) Folded / stitched crease for armored double-ply paper (hp > 1)
-    if (hp > 1 && !staged) {
-      let cx = 0;
-      let cy = 0;
-      vertsPx.forEach(([px, py]) => {
-        cx += px;
-        cy += py;
-      });
-      cx /= vertsPx.length;
-      cy /= vertsPx.length;
-
-      ctx.beginPath();
-      vertsPx.forEach(([px, py], i) => {
-        const ix = cx + (px - cx) * 0.68;
-        const iy = cy + (py - cy) * 0.68;
-        if (i === 0) ctx.moveTo(ix, iy);
-        else ctx.lineTo(ix, iy);
-      });
-      ctx.closePath();
-      ctx.lineWidth = 1.4;
-      ctx.setLineDash([4, 3]);
-      ctx.strokeStyle = isTargeted
-        ? theme.targetBorder
-        : (paper ? paper.ink : theme.shapeStroke);
-      ctx.globalAlpha = (staged ? 0.42 : alpha) * 0.72;
-      ctx.stroke();
-      ctx.setLineDash([]);
-      ctx.globalAlpha = staged ? 0.42 : alpha;
-    }
-
-    // 6) Subtle vertex guide dots so 3x3 geometry stays effortless to read
+    // 5) Subtle vertex guide dots so 3x3 geometry stays effortless to read
     if (!staged) {
       const dotColor = isTargeted
         ? theme.targetBorder
         : (paper ? paper.stroke : theme.shapeStroke);
       for (const [px, py] of vertsPx) {
         ctx.beginPath();
-        ctx.arc(px, py, isTargeted ? 2.8 : (isBoss ? 3.1 : 1.9), 0, Math.PI * 2);
+        ctx.arc(px, py, isTargeted ? 2.8 : 1.9, 0, Math.PI * 2);
         ctx.fillStyle = dotColor;
         ctx.fill();
-        if (isBoss) {
-          ctx.beginPath();
-          ctx.arc(px, py, 1.7, 0, Math.PI * 2);
-          ctx.fillStyle = theme.amber;
-          ctx.fill();
-        }
       }
     }
 
@@ -2794,9 +2250,9 @@
     }
     boardCtx.restore();
 
-    // Red pencil danger strip & dashed boundary
+    // Red pencil danger strip & dashed boundary (at top)
     boardCtx.fillStyle = theme.dangerFill;
-    boardCtx.fillRect(GRID_X, DANGER_LINE_Y, GRID_COLS_U * CELL_U, BOARD_H - DANGER_LINE_Y);
+    boardCtx.fillRect(GRID_X, 0, GRID_COLS_U * CELL_U, DANGER_LINE_Y);
 
     boardCtx.save();
     boardCtx.setLineDash([6, 5]);
@@ -2810,22 +2266,24 @@
 
     const ease = 1 - Math.pow(1 - stepAnimProgress, 3);
 
-    // 1) Incoming ceiling preview zone
+    // 1) Incoming bottom floor preview zone
     boardCtx.save();
     boardCtx.beginPath();
-    boardCtx.rect(0, 12, BOARD_W, GRID_Y - 12);
+    boardCtx.rect(0, FLOOR_LINE_Y, BOARD_W, BOARD_H - 12 - FLOOR_LINE_Y);
     boardCtx.clip();
     for (const p of pieces) {
+      if (getPieceMaxGy(p) <= GRID_ROWS_U) continue;
       const shape = SHAPE_BY_ID.get(p.shapeId);
       if (!shape) continue;
+      const startGx = p.prevGx !== undefined ? p.prevGx : p.gx;
+      const drawGx = startGx + (p.gx - startGx) * ease;
       const drawGy = p.prevGy + (p.gy - p.prevGy) * ease;
       const vertsPx = p.verts.map(([vx, vy]) => [
-        GRID_X + (p.gx + vx) * CELL_U,
+        GRID_X + (drawGx + vx) * CELL_U,
         GRID_Y + (drawGy + vy) * CELL_U,
       ]);
       drawPolygonOnBoard(boardCtx, vertsPx, shape, {
         staged: true,
-        isBoss: Boolean(p.isBoss),
       });
     }
     boardCtx.restore();
@@ -2833,7 +2291,7 @@
     // 2) Active playfield zone (draw non-targeted first so lifted targeted cutouts sit cleanly on top)
     boardCtx.save();
     boardCtx.beginPath();
-    boardCtx.rect(0, GRID_Y, BOARD_W, BOARD_H - GRID_Y);
+    boardCtx.rect(0, 0, BOARD_W, FLOOR_LINE_Y);
     boardCtx.clip();
     const targetedBatch = [];
     for (const p of pieces) {
@@ -2841,13 +2299,11 @@
       const shape = SHAPE_BY_ID.get(p.shapeId);
       if (!shape) continue;
 
-      if (p.hitFlash > 0) {
-        p.hitFlash = Math.max(0, p.hitFlash - dt * 4.5);
-      }
-
+      const startGx = p.prevGx !== undefined ? p.prevGx : p.gx;
+      const drawGx = startGx + (p.gx - startGx) * ease;
       const drawGy = p.prevGy + (p.gy - p.prevGy) * ease;
       const vertsPx = p.verts.map(([vx, vy]) => [
-        GRID_X + (p.gx + vx) * CELL_U,
+        GRID_X + (drawGx + vx) * CELL_U,
         GRID_Y + (drawGy + vy) * CELL_U,
       ]);
       const isTargeted = liveMatchedShape && liveMatchedShape.id === shape.id;
@@ -2856,38 +2312,67 @@
         targetedBatch.push({
           vertsPx,
           shape,
-          hp: p.hp,
-          hitFlash: p.hitFlash,
-          isBoss: Boolean(p.isBoss),
         });
       } else {
         drawPolygonOnBoard(boardCtx, vertsPx, shape, {
           isTargeted: false,
-          hp: p.hp,
-          hitFlash: p.hitFlash,
-          isBoss: Boolean(p.isBoss),
         });
       }
     }
     for (const item of targetedBatch) {
       drawPolygonOnBoard(boardCtx, item.vertsPx, item.shape, {
         isTargeted: true,
-        hp: item.hp,
-        hitFlash: item.hitFlash,
-        isBoss: item.isBoss,
       });
+    }
+
+    // Falling/sliding pieces that will shatter on gap impact
+    let batchSoundPlayed = false;
+    for (let i = pendingShatters.length - 1; i >= 0; i--) {
+      const sh = pendingShatters[i];
+      sh.age += dt;
+      const t = Math.min(1, sh.age / sh.delay);
+      const fallEase = t * t;
+      const curGx = sh.fromGx + (sh.toGx - sh.fromGx) * fallEase;
+      const curGy = sh.fromGy + (sh.toGy - sh.fromGy) * fallEase;
+      const shape = SHAPE_BY_ID.get(sh.piece.shapeId);
+
+      if (t >= 1) {
+        const center = getPieceCenter(sh.piece, sh.toGy, sh.toGx);
+        spawnBreakEffects(center.x, center.y, shape ? shape.paper : null);
+        if (!batchSoundPlayed) {
+          sound.playDropCascade(sh.soundCount || 1);
+          triggerHitStop(Math.min(0.065, 0.035 + (sh.soundCount || 1) * 0.005));
+          batchSoundPlayed = true;
+        }
+        pendingShatters.splice(i, 1);
+        continue;
+      }
+
+      if (!shape) continue;
+      const center = getPieceCenter(sh.piece, curGy, curGx);
+      const localVerts = sh.piece.verts.map(([vx, vy]) => [
+        GRID_X + (curGx + vx) * CELL_U - center.x,
+        GRID_Y + (curGy + vy) * CELL_U - center.y,
+      ]);
+      boardCtx.save();
+      boardCtx.translate(center.x, center.y);
+      boardCtx.rotate(sh.tiltDir * fallEase * 0.14);
+      drawPolygonOnBoard(boardCtx, localVerts, shape, {
+        alpha: 0.94,
+      });
+      boardCtx.restore();
     }
     boardCtx.restore();
 
-    // Top ceiling anchor line
+    // Bottom floor anchor line & mask
     boardCtx.fillStyle = theme.ceilingMask;
-    boardCtx.fillRect(0, 0, BOARD_W, 12);
+    boardCtx.fillRect(0, BOARD_H - 12, BOARD_W, 12);
 
     boardCtx.strokeStyle = theme.ceilingLine;
     boardCtx.lineWidth = 2;
     boardCtx.beginPath();
-    boardCtx.moveTo(GRID_X, GRID_Y);
-    boardCtx.lineTo(GRID_X + GRID_COLS_U * CELL_U, GRID_Y);
+    boardCtx.moveTo(GRID_X, FLOOR_LINE_Y);
+    boardCtx.lineTo(GRID_X + GRID_COLS_U * CELL_U, FLOOR_LINE_Y);
     boardCtx.stroke();
 
     // Falling drops
@@ -2912,7 +2397,6 @@
       boardCtx.rotate(d.rot);
       drawPolygonOnBoard(boardCtx, d.worldVerts, shape, {
         alpha: fade,
-        isBoss: Boolean(d.isBoss),
       });
       boardCtx.restore();
     }
@@ -3039,65 +2523,6 @@
     const strokeOuter = matchedPaper ? matchedPaper.stroke : theme.shapeStroke;
     const strokeInner = matchedPaper ? matchedPaper.fill : theme.shapeStroke;
 
-    // Highlight matched crossing/non-dot polygon face directly on the pad
-    if (liveMatchedPoly && liveMatchedPoly.length >= 3) {
-      padCtx.save();
-      padCtx.beginPath();
-      liveMatchedPoly.forEach(([gx, gy], i) => {
-        const pt = gridToPad(gx, gy);
-        if (i === 0) padCtx.moveTo(pt.x, pt.y);
-        else padCtx.lineTo(pt.x, pt.y);
-      });
-      padCtx.closePath();
-      if (matchedPaper) {
-        padCtx.globalAlpha = 0.24;
-        padCtx.fillStyle = matchedPaper.fill;
-        padCtx.fill();
-        padCtx.globalAlpha = 1;
-      }
-      padCtx.lineJoin = "round";
-      padCtx.lineCap = "round";
-      padCtx.strokeStyle = strokeOuter;
-      padCtx.lineWidth = 8.5;
-      padCtx.stroke();
-      padCtx.strokeStyle = strokeInner;
-      padCtx.lineWidth = 5;
-      padCtx.stroke();
-
-      for (const [gx, gy] of liveMatchedPoly) {
-        const isGridDot = Math.abs(gx - Math.round(gx)) < 1e-6 && Math.abs(gy - Math.round(gy)) < 1e-6;
-        if (!isGridDot) {
-          const pt = gridToPad(gx, gy);
-          padCtx.beginPath();
-          padCtx.arc(pt.x, pt.y, 6.5, 0, Math.PI * 2);
-          padCtx.fillStyle = theme.amber;
-          padCtx.strokeStyle = strokeOuter;
-          padCtx.lineWidth = 2;
-          padCtx.fill();
-          padCtx.stroke();
-        }
-      }
-      padCtx.restore();
-    }
-
-    // Subtle freehand trace for non-dot paths or off-dot starts
-    if (rawPoints.length >= 2) {
-      padCtx.save();
-      padCtx.beginPath();
-      rawPoints.forEach(([gx, gy], i) => {
-        const pt = gridToPad(gx, gy);
-        if (i === 0) padCtx.moveTo(pt.x, pt.y);
-        else padCtx.lineTo(pt.x, pt.y);
-      });
-      padCtx.lineCap = "round";
-      padCtx.lineJoin = "round";
-      padCtx.globalAlpha = activePath.length === 0 ? 0.72 : 0.24;
-      padCtx.strokeStyle = strokeInner;
-      padCtx.lineWidth = activePath.length === 0 ? 4.5 : 3;
-      padCtx.stroke();
-      padCtx.restore();
-    }
-
     if (activePath.length > 0) {
       padCtx.save();
       padCtx.beginPath();
@@ -3111,7 +2536,7 @@
       }
       padCtx.lineCap = "round";
       padCtx.lineJoin = "round";
-      if (matchedPaper && !liveMatchedPoly) {
+      if (matchedPaper) {
         padCtx.strokeStyle = strokeOuter;
         padCtx.lineWidth = 8.5;
         padCtx.stroke();
@@ -3119,9 +2544,8 @@
         padCtx.lineWidth = 5;
         padCtx.stroke();
       } else {
-        padCtx.globalAlpha = liveMatchedPoly ? 0.45 : 1;
         padCtx.strokeStyle = strokeInner;
-        padCtx.lineWidth = liveMatchedPoly ? 3.5 : 6;
+        padCtx.lineWidth = 6;
         padCtx.stroke();
       }
       padCtx.restore();
@@ -3168,8 +2592,17 @@
       simDt = 0;
     }
 
-    if (gameState === "playing" && stepAnimProgress < 1) {
-      stepAnimProgress = Math.min(1, stepAnimProgress + simDt / 0.18);
+    if (gameState === "playing") {
+      if (stepAnimProgress < 1) {
+        stepAnimProgress = Math.min(1, stepAnimProgress + simDt / stepAnimDuration);
+      }
+      if (pendingStepTimer > 0) {
+        pendingStepTimer -= simDt;
+        if (pendingStepTimer <= 0) {
+          pendingStepTimer = 0;
+          stepBoardUpOneUnit();
+        }
+      }
     }
 
     renderBoard(simDt);
